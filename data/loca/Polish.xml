@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h07e813d6g25d0g485fgab95gdd52df4a463c" version="1">Reguły torby</content>
+  <content contentuid="h97883dafg170cg40a9g892dg04114ea32d77" version="1">Użyj, żeby otworzyć reguły torby, w której leży: co torba zbiera, jej priorytet i czy liczy się jako towar. Należy do swojej torby i od razu do niej wraca, jeśli trafi gdzie indziej.</content>
+  <content contentuid="hfc9beadfg7e86g4ed0g99e3g5527d2b0084e" version="1">Edytuj reguły torby</content>
+  <content contentuid="h44068dc6g0fc1g469bg8194g9fa301cd9bca" version="1">Sortuj ekwipunek</content>
+  <content contentuid="he1c5a696g9902g4692g9338g9e4b703e1539" version="1">Rozkłada wszystko, co luźno leży w twoim ekwipunku, do twoich inteligentnych toreb, także rzeczy wyjęte ręcznie, i otwiera listę toreb, które masz. Za darmo, niczego nie zużywa. Ctrl+Shift+B też otwiera listę.</content>
+  <content contentuid="h7fff36d3g9987g41c0g9c39g8cf99a35c1a9" version="1">Przywołaj torbę</content>
+  <content contentuid="h46e28d51g7e03g48fag93eegce436fefa20f" version="1">Wkłada do ekwipunku nową pustą inteligentną torbę o nazwie Nowa torba. Użyj Reguł torby w środku, żeby powiedzieć jej, co ma zbierać. Za darmo, niczego nie zużywa.</content>
+  <content contentuid="h37e4791ag177fg4987g913eg81e67506c51f" version="1">Otwórz Reguły torby</content>
+  <content contentuid="hf52b6269g82b0g4388g8b1ege19687b4d8c1" version="1">Otwiera reguły torby, w której to leży.</content>
+  <content contentuid="hfd9117b6ga587g4edcg874cg33e1c66a7721" version="1">Sakiewka na mikstury</content>
+  <content contentuid="hb465b239ga95cg4a32g9f8dgcffbdf3e1fa5" version="1">Tuba na zwoje</content>
+  <content contentuid="h5bef565ag1e7eg401bgadf4g45690efec3f9" version="1">Torba na amunicję</content>
+  <content contentuid="hca109115ga074g46fdgb842ge2558bb88d54" version="1">Torba na przedmioty do rzucania</content>
+  <content contentuid="h5e3b39d1ga9e6g437ega2f9g256202912851" version="1">Sakiewka na powłoki</content>
+  <content contentuid="hc2d0be54g021bg408agad53g8b3278320871" version="1">Inteligentna torba. Gra wrzuca tu właściwe rzeczy, gdy tylko je podniesiesz, a jej Reguły torby mogą dodać więcej.</content>
+  <content contentuid="h4c2c93c1g6dfdg4853gb3f5g7c636da1d622" version="1">Ogólne</content>
+  <content contentuid="hfd918c70g01cfg4495g83e7g435c90e345bf" version="1">Sortowanie</content>
+  <content contentuid="h2474653bge877g450bgbc04g78bcf8bc75d8" version="1">Włącz Smart Bags</content>
+  <content contentuid="h6ee3f4a2g41b7g4c5bg8e10g021c0a6b4aea" version="1">Główny włącznik. Wyłączony oznacza, że nic się nie sortuje i nikt nie dostaje toreb. Twoje torby zachowują reguły.</content>
+  <content contentuid="hbe8f7aabg42a9g470bgbed1g4774342a2a14" version="1">Sortuj przy podnoszeniu</content>
+  <content contentuid="h42b2eff9gc6a1g436ag99f4g8ddeeb64e280" version="1">Wyłączone oznacza, że torby zapełniają się tylko po kliknięciu Sortuj teraz.</content>
+  <content contentuid="h3d55370cg0aabg4604g839egf4d91cab0b42" version="1">Wyjmuj towary z toreb podczas handlu</content>
+  <content contentuid="had0f925bg4de9g449fgaa8fg837a5de15935" version="1">Gdy zaczynasz handel, wszystko oznaczone jako towar w twoich torbach na towary trafia do głównego ekwipunku, żeby Sprzedaj wszystkie towary to widziało. Czego nie sprzedasz, wraca do swojej torby po zakończeniu handlu.</content>
+  <content contentuid="h143a4861g3affg47c4g98b9g07286fdece43" version="1">Komunikaty sortowania</content>
+  <content contentuid="hd2fedd7bg3c4bg4c28gb7c4g17bb5ec7da66" version="1">Pokazuje krótki komunikat po sortowaniu. Każdy gracz może wyłączyć swoje w oknie Torby.</content>
+  <content contentuid="h8d0b2646ge36ag4d08g83e7gd6761318272e" version="1">Wyłączone</content>
+  <content contentuid="hdf58ec59gf816g4631ga8c5g88b485a2aae1" version="1">Podsumowanie</content>
+  <content contentuid="h9a01c98ag065fg4d3bgb876g05ac708803d2" version="1">Torby</content>
+  <content contentuid="hae8e4fcegcf43g40ddg8ab3g1448a5cc137e" version="1">Dawaj torby startowe</content>
+  <content contentuid="h487b324eg6b06g497bgb7ebga1b30b617727" version="1">Każda postać w drużynie raz dostaje cztery gotowe torby: Mikstury i eliksiry, Zwoje, Amunicja i do rzucania oraz Kosztowności.</content>
+  <content contentuid="ha4e7ac74gb318g4269g8a84ga4ea8870e2b6" version="1">Torby startowe też dla towarzyszy</content>
+  <content contentuid="h63c6e557g6eb0g45e6gb4f6g7d12d2fd5670" version="1">Wyłączone oznacza, że dostają je tylko postacie samych graczy.</content>
+  <content contentuid="hb936ef5cg8513g4415g9cbfgf3ed61b826f0" version="1">Inteligentne torby na postać</content>
+  <content contentuid="h72e7eb9dg91c5g4beegaebfg94d64a74d30a" version="1">Przywołaj torbę i Nowa torba zatrzymują się na tylu inteligentnych torbach u jednej postaci. Torby zostawione w obozie się nie liczą.</content>
+  <content contentuid="h6b47c7c2g4d55g4121ga849ga87696bdae68" version="1">Akcje</content>
+  <content contentuid="h182ef42agff3eg4db6g9cdag51060f2b38c7" version="1">Sortuj teraz</content>
+  <content contentuid="he285b8cag1bbag4580g8288gdd025913512c" version="1">Rozkłada luźne przedmioty wszystkich twoich postaci do ich inteligentnych toreb. Sortuj ekwipunek na pasku skrótów robi to dla jednej postaci.</content>
+  <content contentuid="hac4692dfgc8b2g48f3gb188ga8a926714d43" version="1">Nowa torba</content>
+  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Wkłada pustą Nową torbę do ekwipunku obecnej postaci, tak jak akcja Przywołaj torbę.</content>
+  <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">Otwórz okno Torby</content>
+  <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Zapasowy sposób na otwarcie okna Smart Bags. Zwykle użyjesz przedmiotu Reguły torby albo Sortuj ekwipunek.</content>
+</contentList>

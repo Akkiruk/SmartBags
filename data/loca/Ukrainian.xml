@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h07e813d6g25d0g485fgab95gdd52df4a463c" version="1">Правила сумки</content>
+  <content contentuid="h97883dafg170cg40a9g892dg04114ea32d77" version="1">Використай, щоб відкрити правила сумки, в якій він лежить: що вона бере, її пріоритет і чи вважається вона сумкою для товарів. Він належить своїй сумці й одразу повертається туди, якщо опиниться деінде.</content>
+  <content contentuid="hfc9beadfg7e86g4ed0g99e3g5527d2b0084e" version="1">Редагувати правила сумки</content>
+  <content contentuid="h44068dc6g0fc1g469bg8194g9fa301cd9bca" version="1">Розібрати інвентар</content>
+  <content contentuid="he1c5a696g9902g4692g9338g9e4b703e1539" version="1">Кладе все, що лежить окремо в інвентарі, по розумних сумках, навіть те, що ти вийняв вручну, і відкриває список твоїх сумок. Безплатно, нічого не витрачає. Ctrl+Shift+B теж відкриває список.</content>
+  <content contentuid="h7fff36d3g9987g41c0g9c39g8cf99a35c1a9" version="1">Призвати сумку</content>
+  <content contentuid="h46e28d51g7e03g48fag93eegce436fefa20f" version="1">Кладе в інвентар нову порожню розумну сумку з назвою «Нова сумка». Використай «Правила сумки» всередині, щоб сказати, що їй брати. Безплатно, нічого не витрачає.</content>
+  <content contentuid="h37e4791ag177fg4987g913eg81e67506c51f" version="1">Відкрити правила сумки</content>
+  <content contentuid="hf52b6269g82b0g4388g8b1ege19687b4d8c1" version="1">Відкриває правила сумки, в якій це лежить.</content>
+  <content contentuid="hfd9117b6ga587g4edcg874cg33e1c66a7721" version="1">Торбинка для зілля</content>
+  <content contentuid="hb465b239ga95cg4a32g9f8dgcffbdf3e1fa5" version="1">Футляр для сувоїв</content>
+  <content contentuid="h5bef565ag1e7eg401bgadf4g45690efec3f9" version="1">Сумка для набоїв</content>
+  <content contentuid="hca109115ga074g46fdgb842ge2558bb88d54" version="1">Сумка для метального</content>
+  <content contentuid="h5e3b39d1ga9e6g437ega2f9g256202912851" version="1">Торбинка для покриттів</content>
+  <content contentuid="hc2d0be54g021bg408agad53g8b3278320871" version="1">Розумна сумка. Гра кладе сюди потрібні речі одразу під час підбирання, а її «Правила сумки» можуть додати ще.</content>
+  <content contentuid="h4c2c93c1g6dfdg4853gb3f5g7c636da1d622" version="1">Загальне</content>
+  <content contentuid="hfd918c70g01cfg4495g83e7g435c90e345bf" version="1">Сортування</content>
+  <content contentuid="h2474653bge877g450bgbc04g78bcf8bc75d8" version="1">Увімкнути Smart Bags</content>
+  <content contentuid="h6ee3f4a2g41b7g4c5bg8e10g021c0a6b4aea" version="1">Головний вимикач. Якщо вимкнено, нічого не сортується і сумки не видаються. Правила сумок зберігаються.</content>
+  <content contentuid="hbe8f7aabg42a9g470bgbed1g4774342a2a14" version="1">Сортувати під час підбирання</content>
+  <content contentuid="h42b2eff9gc6a1g436ag99f4g8ddeeb64e280" version="1">Якщо вимкнено, сумки наповнюються лише через «Розкласти зараз».</content>
+  <content contentuid="h3d55370cg0aabg4604g839egf4d91cab0b42" version="1">Виймати товари із сумок під час торгівлі</content>
+  <content contentuid="had0f925bg4de9g449fgaa8fg837a5de15935" version="1">Коли починаєш торгувати, усе позначене як товар у сумках для товарів переїжджає в основний інвентар, щоб «Продати всі товари» це бачила. Що не продаси, повернеться у свою сумку після торгівлі.</content>
+  <content contentuid="h143a4861g3affg47c4g98b9g07286fdece43" version="1">Повідомлення про сортування</content>
+  <content contentuid="hd2fedd7bg3c4bg4c28gb7c4g17bb5ec7da66" version="1">Показує коротке повідомлення після сортування. Кожен гравець може вимкнути свої у вікні сумок.</content>
+  <content contentuid="h8d0b2646ge36ag4d08g83e7gd6761318272e" version="1">Вимк.</content>
+  <content contentuid="hdf58ec59gf816g4631ga8c5g88b485a2aae1" version="1">Підсумок</content>
+  <content contentuid="h9a01c98ag065fg4d3bgb876g05ac708803d2" version="1">Сумки</content>
+  <content contentuid="hae8e4fcegcf43g40ddg8ab3g1448a5cc137e" version="1">Видавати стартові сумки</content>
+  <content contentuid="h487b324eg6b06g497bgb7ebga1b30b617727" version="1">Кожен персонаж загону один раз отримує чотири налаштовані сумки: «Зілля й еліксири», «Сувої», «Набої й метальне» і «Цінності».</content>
+  <content contentuid="ha4e7ac74gb318g4269g8a84ga4ea8870e2b6" version="1">Стартові сумки й для супутників</content>
+  <content contentuid="h63c6e557g6eb0g45e6gb4f6g7d12d2fd5670" version="1">Якщо вимкнено, їх отримують лише власні персонажі гравців.</content>
+  <content contentuid="hb936ef5cg8513g4415g9cbfgf3ed61b826f0" version="1">Розумних сумок на персонажа</content>
+  <content contentuid="h72e7eb9dg91c5g4beegaebfg94d64a74d30a" version="1">«Призвати сумку» і «Нова сумка» зупиняються на цій кількості розумних сумок в одного персонажа. Сумки, залишені в таборі, не рахуються.</content>
+  <content contentuid="h6b47c7c2g4d55g4121ga849ga87696bdae68" version="1">Дії</content>
+  <content contentuid="h182ef42agff3eg4db6g9cdag51060f2b38c7" version="1">Розкласти зараз</content>
+  <content contentuid="he285b8cag1bbag4580g8288gdd025913512c" version="1">Розкладає речі всіх твоїх персонажів по їхніх розумних сумках. «Розібрати інвентар» на панелі робить це для одного персонажа.</content>
+  <content contentuid="hac4692dfgc8b2g48f3gb188ga8a926714d43" version="1">Нова сумка</content>
+  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Кладе порожню «Нову сумку» в інвентар поточного персонажа, як і дія «Призвати сумку».</content>
+  <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">Відкрити вікно сумок</content>
+  <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Запасний спосіб відкрити вікно Smart Bags. Зазвичай для цього є предмет «Правила сумки» або «Розібрати інвентар».</content>
+</contentList>

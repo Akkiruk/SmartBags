@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h07e813d6g25d0g485fgab95gdd52df4a463c" version="1">Bag Rules</content>
+  <content contentuid="h97883dafg170cg40a9g892dg04114ea32d77" version="1">Use it to open the rules of the bag it's in: what the bag grabs, its priority and whether it counts as wares. It belongs to its bag and goes straight back if it ends up anywhere else.</content>
+  <content contentuid="hfc9beadfg7e86g4ed0g99e3g5527d2b0084e" version="1">Edit bag rules</content>
+  <content contentuid="h44068dc6g0fc1g469bg8194g9fa301cd9bca" version="1">Sort Inventory</content>
+  <content contentuid="he1c5a696g9902g4692g9338g9e4b703e1539" version="1">Puts everything loose in your inventory into your smart bags, including things you took out by hand, and opens the list of bags you carry. Free, uses nothing. Ctrl+Shift+B opens the list too.</content>
+  <content contentuid="h7fff36d3g9987g41c0g9c39g8cf99a35c1a9" version="1">Summon Bag</content>
+  <content contentuid="h46e28d51g7e03g48fag93eegce436fefa20f" version="1">Puts a new empty smart bag called New Bag in your inventory. Use the Bag Rules inside it to tell it what to grab. Free, uses nothing.</content>
+  <content contentuid="h37e4791ag177fg4987g913eg81e67506c51f" version="1">Open Bag Rules</content>
+  <content contentuid="hf52b6269g82b0g4388g8b1ege19687b4d8c1" version="1">Opens the rules of the bag this is in.</content>
+  <content contentuid="hfd9117b6ga587g4edcg874cg33e1c66a7721" version="1">Potion Pouch</content>
+  <content contentuid="hb465b239ga95cg4a32g9f8dgcffbdf3e1fa5" version="1">Scroll Case</content>
+  <content contentuid="h5bef565ag1e7eg401bgadf4g45690efec3f9" version="1">Ammo Pack</content>
+  <content contentuid="hca109115ga074g46fdgb842ge2558bb88d54" version="1">Throwables Bag</content>
+  <content contentuid="h5e3b39d1ga9e6g437ega2f9g256202912851" version="1">Coatings Pouch</content>
+  <content contentuid="hc2d0be54g021bg408agad53g8b3278320871" version="1">A smart bag. The game drops the right things in here the moment you pick them up, and its Bag Rules can add more.</content>
+  <content contentuid="h4c2c93c1g6dfdg4853gb3f5g7c636da1d622" version="1">General</content>
+  <content contentuid="hfd918c70g01cfg4495g83e7g435c90e345bf" version="1">Sorting</content>
+  <content contentuid="h2474653bge877g450bgbc04g78bcf8bc75d8" version="1">Enable Smart Bags</content>
+  <content contentuid="h6ee3f4a2g41b7g4c5bg8e10g021c0a6b4aea" version="1">Master switch. Off means nothing gets sorted and no bags are handed out. Your bags keep their rules.</content>
+  <content contentuid="hbe8f7aabg42a9g470bgbed1g4774342a2a14" version="1">Sort when you pick things up</content>
+  <content contentuid="h42b2eff9gc6a1g436ag99f4g8ddeeb64e280" version="1">Off means bags only fill when you press Sort now.</content>
+  <content contentuid="h3d55370cg0aabg4604g839egf4d91cab0b42" version="1">Move wares out of bags while trading</content>
+  <content contentuid="had0f925bg4de9g449fgaa8fg837a5de15935" version="1">When you start trading, everything marked as wares in your wares bags moves into your main inventory so Sell All Wares can see it. Whatever you don't sell goes back into its bag when the trade ends.</content>
+  <content contentuid="h143a4861g3affg47c4g98b9g07286fdece43" version="1">Sort messages</content>
+  <content contentuid="hd2fedd7bg3c4bg4c28gb7c4g17bb5ec7da66" version="1">Shows a short message after a sort. Each player can still turn their own off in the Bags window.</content>
+  <content contentuid="h8d0b2646ge36ag4d08g83e7gd6761318272e" version="1">Off</content>
+  <content contentuid="hdf58ec59gf816g4631ga8c5g88b485a2aae1" version="1">Summary</content>
+  <content contentuid="h9a01c98ag065fg4d3bgb876g05ac708803d2" version="1">Bags</content>
+  <content contentuid="hae8e4fcegcf43g40ddg8ab3g1448a5cc137e" version="1">Give starter bags</content>
+  <content contentuid="h487b324eg6b06g497bgb7ebga1b30b617727" version="1">Every party character gets four set up bags once: Potions &amp; Elixirs, Scrolls, Ammo &amp; Throwables and Valuables.</content>
+  <content contentuid="ha4e7ac74gb318g4269g8a84ga4ea8870e2b6" version="1">Starter bags for companions too</content>
+  <content contentuid="h63c6e557g6eb0g45e6gb4f6g7d12d2fd5670" version="1">Off means only the players' own characters get them.</content>
+  <content contentuid="hb936ef5cg8513g4415g9cbfgf3ed61b826f0" version="1">Smart bags per character</content>
+  <content contentuid="h72e7eb9dg91c5g4beegaebfg94d64a74d30a" version="1">Summon Bag and New bag stop at this many smart bags on one character. Bags left in camp don't count.</content>
+  <content contentuid="h6b47c7c2g4d55g4121ga849ga87696bdae68" version="1">Actions</content>
+  <content contentuid="h182ef42agff3eg4db6g9cdag51060f2b38c7" version="1">Sort now</content>
+  <content contentuid="he285b8cag1bbag4580g8288gdd025913512c" version="1">Sorts the loose items of all your characters into their smart bags. Sort Inventory on the hotbar does it for one character.</content>
+  <content contentuid="hac4692dfgc8b2g48f3gb188ga8a926714d43" version="1">New bag</content>
+  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Puts an empty New Bag in your current character's inventory, same as the Summon Bag action.</content>
+  <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">Open the Bags window</content>
+  <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Backup way to open the Smart Bags window. Normally you'd use a Bag Rules item or Sort Inventory.</content>
+</contentList>

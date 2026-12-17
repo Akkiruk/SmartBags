@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<save>
+	<version major="4" minor="0" revision="9" build="331" />
+	<region id="Templates">
+		<node id="Templates">
+			<children>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="77f98c37-afe8-4c00-83d8-fa8438fb486f" />
+					<attribute id="Name" type="LSString" value="SmartBags_RulesItem" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="ec151944-d911-477b-a620-f26defb3b727" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h07e813d6g25d0g485fgab95gdd52df4a463c" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="h97883dafg170cg40a9g892dg04114ea32d77" version="1" />
+					<attribute id="OnUseDescription" type="TranslatedString" handle="hfc9beadfg7e86g4ed0g99e3g5527d2b0084e" version="1" />
+					<attribute id="Icon" type="FixedString" value="Item_DEC_GEN_Ink_Pot_QuillAndPot_A" />
+					<attribute id="Stats" type="FixedString" value="SmartBags_RulesItem" />
+					<attribute id="maxStackAmount" type="int32" value="1" />
+					<attribute id="CanJoinCombat" type="bool" value="False" />
+					<attribute id="StoryItem" type="bool" value="True" />
+					<children>
+						<node id="OnUsePeaceActions">
+							<children>
+								<node id="Action">
+									<attribute id="ActionType" type="int32" value="26" />
+									<children>
+										<node id="Attributes">
+											<attribute id="ActivateSoundEvent" type="FixedString" value="" />
+											<attribute id="Animation" type="FixedString" value="" />
+											<attribute id="Conditions" type="LSString" value="" />
+											<attribute id="PlayOnHUD" type="bool" value="False" />
+										</node>
+									</children>
+								</node>
+							</children>
+						</node>
+					</children>
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="27b9e128-d488-42bf-8fdb-54fa8d515991" />
+					<attribute id="Name" type="LSString" value="SmartBags_BagPotions" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="2e40240b-77d3-400b-bd6a-caff66a85833" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hfd9117b6ga587g4edcg874cg33e1c66a7721" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="hc2d0be54g021bg408agad53g8b3278320871" version="1" />
+					<attribute id="ContainerAutoAddOnPickup" type="bool" value="True" />
+					<attribute id="ContainerContentFilterCondition" type="LSString" value="Tagged(&apos;POTION&apos;) or Tagged(&apos;ALCH_SOLUTION_ELIXIR&apos;)" />
+					<children>
+						<node id="InventoryList" />
+					</children>
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="15ae72f1-75bc-4eea-ae61-dbd393df5a15" />
+					<attribute id="Name" type="LSString" value="SmartBags_BagScrolls" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="ae7390dd-0663-4ae7-bef0-5c7e09173cb2" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hb465b239ga95cg4a32g9f8dgcffbdf3e1fa5" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="hc2d0be54g021bg408agad53g8b3278320871" version="1" />
+					<attribute id="ContainerAutoAddOnPickup" type="bool" value="True" />
+					<attribute id="ContainerContentFilterCondition" type="LSString" value="Tagged(&apos;SCROLL&apos;)" />
+					<children>
+						<node id="InventoryList" />
+					</children>
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="aa7f8a8a-03b6-416d-8a59-0115667137bb" />
+					<attribute id="Name" type="LSString" value="SmartBags_BagAmmo" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="56427fbf-a074-45eb-9e98-81ef6e377a2c" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h5bef565ag1e7eg401bgadf4g45690efec3f9" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="hc2d0be54g021bg408agad53g8b3278320871" version="1" />
+					<attribute id="ContainerAutoAddOnPickup" type="bool" value="True" />
+					<attribute id="ContainerContentFilterCondition" type="LSString" value="Tagged(&apos;ARROW&apos;)" />
+					<children>
+						<node id="InventoryList" />
+					</children>
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="908f64e9-b139-4d43-badf-46430f45da38" />
+					<attribute id="Name" type="LSString" value="SmartBags_BagThrowables" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="3e6aac21-333b-4812-a554-376c2d157ba9" />
+					<attribute id="DisplayName" type="TranslatedString" handle="hca109115ga074g46fdgb842ge2558bb88d54" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="hc2d0be54g021bg408agad53g8b3278320871" version="1" />
+					<attribute id="ContainerAutoAddOnPickup" type="bool" value="True" />
+					<attribute id="ContainerContentFilterCondition" type="LSString" value="Tagged(&apos;GRENADE&apos;) or Tagged(&apos;EXPLOSIVES&apos;) or Tagged(&apos;ALCH_SOLUTION_GRENADE&apos;)" />
+					<children>
+						<node id="InventoryList" />
+					</children>
+				</node>
+				<node id="GameObjects">
+					<attribute id="MapKey" type="FixedString" value="c55a4c1f-4ba4-4122-b0ea-85349a5dbb3c" />
+					<attribute id="Name" type="LSString" value="SmartBags_BagCoatings" />
+					<attribute id="LevelName" type="FixedString" value="" />
+					<attribute id="Type" type="FixedString" value="item" />
+					<attribute id="ParentTemplateId" type="FixedString" value="2e40240b-77d3-400b-bd6a-caff66a85833" />
+					<attribute id="DisplayName" type="TranslatedString" handle="h5e3b39d1ga9e6g437ega2f9g256202912851" version="1" />
+					<attribute id="Description" type="TranslatedString" handle="hc2d0be54g021bg408agad53g8b3278320871" version="1" />
+					<attribute id="ContainerAutoAddOnPickup" type="bool" value="True" />
+					<attribute id="ContainerContentFilterCondition" type="LSString" value="Tagged(&apos;COATING&apos;) or Tagged(&apos;ALCH_SOLUTION_COATING&apos;)" />
+					<children>
+						<node id="InventoryList" />
+					</children>
+				</node>
+			</children>
+		</node>
+	</region>
+</save>

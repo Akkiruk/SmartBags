@@ -1,0 +1,201 @@
+{
+  "SchemaVersion": 1,
+  "ModName": "Smart Bags",
+  "Tabs": [
+    {
+      "TabId": "general",
+      "TabName": "General",
+      "Sections": [
+        {
+          "SectionId": "sorting",
+          "SectionName": "Sorting",
+          "Settings": [
+            {
+              "Id": "enabled",
+              "Name": "Enable Smart Bags",
+              "Type": "checkbox",
+              "Default": true,
+              "Description": "Master switch. Off means nothing gets sorted and no bags are handed out. Your bags keep their rules.",
+              "Handles": {
+                "NameHandle": "h2474653bge877g450bgbc04g78bcf8bc75d8",
+                "DescriptionHandle": "h6ee3f4a2g41b7g4c5bg8e10g021c0a6b4aea"
+              }
+            },
+            {
+              "Id": "sort_on_pickup",
+              "Name": "Sort when you pick things up",
+              "Type": "checkbox",
+              "Default": true,
+              "Description": "Off means bags only fill when you press Sort now.",
+              "Handles": {
+                "NameHandle": "hbe8f7aabg42a9g470bgbed1g4774342a2a14",
+                "DescriptionHandle": "h42b2eff9gc6a1g436ag99f4g8ddeeb64e280"
+              }
+            },
+            {
+              "Id": "wares_lend",
+              "Name": "Move wares out of bags while trading",
+              "Type": "checkbox",
+              "Default": true,
+              "Description": "When you start trading, everything marked as wares in your wares bags moves into your main inventory so Sell All Wares can see it. Whatever you don't sell goes back into its bag when the trade ends.",
+              "Handles": {
+                "NameHandle": "h3d55370cg0aabg4604g839egf4d91cab0b42",
+                "DescriptionHandle": "had0f925bg4de9g449fgaa8fg837a5de15935"
+              }
+            },
+            {
+              "Id": "keep_taken_out",
+              "Name": "Leave things you take out of a bag loose",
+              "Type": "checkbox",
+              "Default": true,
+              "Description": "Something you take out of a smart bag by hand stays out when it's picked up again, handed to someone or sent to camp. Off means it gets sorted like anything else. Sort now always sorts it.",
+              "Handles": {
+                "NameHandle": "h5c1e7a3bg2d94g4f0eg9b61g3a8c0d4e7f21",
+                "DescriptionHandle": "h8f2d6b4cg7a13g4c8bgae52g1d9f3b6c0a84"
+              }
+            },
+            {
+              "Id": "notify",
+              "Name": "Sort messages",
+              "Type": "enum",
+              "Default": "Summary",
+              "Options": {
+                "Choices": [
+                  "Off",
+                  "Summary"
+                ]
+              },
+              "Description": "Shows a short message after a sort. Each player can still turn their own off in the Bags window.",
+              "Handles": {
+                "NameHandle": "h143a4861g3affg47c4g98b9g07286fdece43",
+                "DescriptionHandle": "hd2fedd7bg3c4bg4c28gb7c4g17bb5ec7da66",
+                "ChoicesHandles": [
+                  "h8d0b2646ge36ag4d08g83e7gd6761318272e",
+                  "hdf58ec59gf816g4631ga8c5g88b485a2aae1"
+                ]
+              }
+            }
+          ],
+          "Handles": {
+            "NameHandle": "hfd918c70g01cfg4495g83e7g435c90e345bf"
+          }
+        },
+        {
+          "SectionId": "starter",
+          "SectionName": "Bags",
+          "Settings": [
+            {
+              "Id": "starter_bags",
+              "Name": "Give starter bags",
+              "Type": "checkbox",
+              "Default": true,
+              "Description": "Every party character gets four set up bags once: Potions & Elixirs, Scrolls, Ammo & Throwables and Valuables.",
+              "Handles": {
+                "NameHandle": "hae8e4fcegcf43g40ddg8ab3g1448a5cc137e",
+                "DescriptionHandle": "h487b324eg6b06g497bgb7ebga1b30b617727"
+              }
+            },
+            {
+              "Id": "starter_companions",
+              "Name": "Starter bags for companions too",
+              "Type": "checkbox",
+              "Default": true,
+              "Description": "Off means only the players' own characters get them.",
+              "Handles": {
+                "NameHandle": "ha4e7ac74gb318g4269g8a84ga4ea8870e2b6",
+                "DescriptionHandle": "h63c6e557g6eb0g45e6gb4f6g7d12d2fd5670"
+              }
+            },
+            {
+              "Id": "bag_cap",
+              "Name": "Smart bags per character",
+              "Type": "slider_int",
+              "Default": 12,
+              "Options": {
+                "Min": 1,
+                "Max": 40
+              },
+              "Description": "Summon Bag and New bag stop at this many smart bags on one character. Bags left in camp don't count.",
+              "Handles": {
+                "NameHandle": "hb936ef5cg8513g4415g9cbfgf3ed61b826f0",
+                "DescriptionHandle": "h72e7eb9dg91c5g4beegaebfg94d64a74d30a"
+              }
+            }
+          ],
+          "Handles": {
+            "NameHandle": "h9a01c98ag065fg4d3bgb876g05ac708803d2"
+          }
+        },
+        {
+          "SectionId": "actions",
+          "SectionName": "Actions",
+          "Settings": [
+            {
+              "Id": "sort_now",
+              "Name": "Sort now",
+              "Type": "event_button",
+              "Description": "Sorts the loose items of all your characters into their smart bags. Sort Inventory on the hotbar does it for one character.",
+              "Options": {
+                "Label": "Sort now",
+                "Cooldown": 2
+              },
+              "Handles": {
+                "NameHandle": "h182ef42agff3eg4db6g9cdag51060f2b38c7",
+                "DescriptionHandle": "he285b8cag1bbag4580g8288gdd025913512c"
+              }
+            },
+            {
+              "Id": "new_bag",
+              "Name": "New bag",
+              "Type": "event_button",
+              "Description": "Puts an empty New Bag in your current character's inventory, same as the Summon Bag action.",
+              "Options": {
+                "Label": "New bag",
+                "Cooldown": 2
+              },
+              "Handles": {
+                "NameHandle": "hac4692dfgc8b2g48f3gb188ga8a926714d43",
+                "DescriptionHandle": "h7bf07038ga884g46a8gb708g5f6e2c1757e0"
+              }
+            },
+            {
+              "Id": "open_window",
+              "Name": "Open the Bags window",
+              "Type": "keybinding_v2",
+              "Default": {
+                "Keyboard": {
+                  "Key": "B",
+                  "ModifierKeys": [
+                    "LCtrl",
+                    "LShift"
+                  ]
+                },
+                "Enabled": true
+              },
+              "Description": "Backup way to open the Smart Bags window. Normally you'd use a Bag Rules item or Sort Inventory.",
+              "Options": {
+                "ShouldTriggerOnRepeat": false,
+                "ShouldTriggerOnKeyUp": false,
+                "ShouldTriggerOnKeyDown": true,
+                "BlockIfLevelNotStarted": true,
+                "PreventAction": false,
+                "AllowConflict": false
+              },
+              "Handles": {
+                "NameHandle": "h7171c23cgc83bg417eg9557g2a25d14fa98a",
+                "DescriptionHandle": "hc4e12c68gefbdg4a04g86fbg2e8146f56489"
+              }
+            }
+          ],
+          "Handles": {
+            "NameHandle": "h6b47c7c2g4d55g4121ga849ga87696bdae68"
+          }
+        }
+      ],
+      "Handles": {
+        "NameHandle": "h4c2c93c1g6dfdg4853gb3f5g7c636da1d622"
+      }
+    }
+  ],
+  "Optional": true
+}

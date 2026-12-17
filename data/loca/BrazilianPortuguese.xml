@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h07e813d6g25d0g485fgab95gdd52df4a463c" version="1">Regras da Bolsa</content>
+  <content contentuid="h97883dafg170cg40a9g892dg04114ea32d77" version="1">Use pra abrir as regras da bolsa em que ele está: o que a bolsa pega, a prioridade dela e se conta como mercadoria. Ele pertence à bolsa e volta direto se for parar em outro lugar.</content>
+  <content contentuid="hfc9beadfg7e86g4ed0g99e3g5527d2b0084e" version="1">Editar regras da bolsa</content>
+  <content contentuid="h44068dc6g0fc1g469bg8194g9fa301cd9bca" version="1">Organizar Inventário</content>
+  <content contentuid="he1c5a696g9902g4692g9338g9e4b703e1539" version="1">Coloca tudo que está solto no seu inventário nas suas bolsas inteligentes, até o que você tirou na mão, e abre a lista de bolsas que você carrega. Grátis, não gasta nada. Ctrl+Shift+B também abre a lista.</content>
+  <content contentuid="h7fff36d3g9987g41c0g9c39g8cf99a35c1a9" version="1">Invocar Bolsa</content>
+  <content contentuid="h46e28d51g7e03g48fag93eegce436fefa20f" version="1">Coloca uma bolsa inteligente vazia chamada Nova bolsa no seu inventário. Use as Regras da Bolsa dentro dela pra dizer o que ela pega. Grátis, não gasta nada.</content>
+  <content contentuid="h37e4791ag177fg4987g913eg81e67506c51f" version="1">Abrir Regras da Bolsa</content>
+  <content contentuid="hf52b6269g82b0g4388g8b1ege19687b4d8c1" version="1">Abre as regras da bolsa em que isto está.</content>
+  <content contentuid="hfd9117b6ga587g4edcg874cg33e1c66a7721" version="1">Algibeira de Poções</content>
+  <content contentuid="hb465b239ga95cg4a32g9f8dgcffbdf3e1fa5" version="1">Porta-Pergaminhos</content>
+  <content contentuid="h5bef565ag1e7eg401bgadf4g45690efec3f9" version="1">Pacote de Munição</content>
+  <content contentuid="hca109115ga074g46fdgb842ge2558bb88d54" version="1">Bolsa de Arremessáveis</content>
+  <content contentuid="h5e3b39d1ga9e6g437ega2f9g256202912851" version="1">Algibeira de Revestimentos</content>
+  <content contentuid="hc2d0be54g021bg408agad53g8b3278320871" version="1">Uma bolsa inteligente. O jogo coloca as coisas certas aqui assim que você pega, e as Regras da Bolsa dela podem adicionar mais.</content>
+  <content contentuid="h4c2c93c1g6dfdg4853gb3f5g7c636da1d622" version="1">Geral</content>
+  <content contentuid="hfd918c70g01cfg4495g83e7g435c90e345bf" version="1">Organização</content>
+  <content contentuid="h2474653bge877g450bgbc04g78bcf8bc75d8" version="1">Ativar Smart Bags</content>
+  <content contentuid="h6ee3f4a2g41b7g4c5bg8e10g021c0a6b4aea" version="1">Chave geral. Desligado, nada é organizado e nenhuma bolsa é distribuída. Suas bolsas mantêm as regras.</content>
+  <content contentuid="hbe8f7aabg42a9g470bgbed1g4774342a2a14" version="1">Organizar quando você pega coisas</content>
+  <content contentuid="h42b2eff9gc6a1g436ag99f4g8ddeeb64e280" version="1">Desligado, as bolsas só enchem quando você clica em Organizar agora.</content>
+  <content contentuid="h3d55370cg0aabg4604g839egf4d91cab0b42" version="1">Tirar mercadorias das bolsas durante o comércio</content>
+  <content contentuid="had0f925bg4de9g449fgaa8fg837a5de15935" version="1">Quando você começa a negociar, tudo marcado como mercadoria nas suas bolsas de mercadorias vai pro inventário principal, assim Vender todas as mercadorias consegue ver. O que você não vender volta pra bolsa quando o comércio termina.</content>
+  <content contentuid="h143a4861g3affg47c4g98b9g07286fdece43" version="1">Mensagens de organização</content>
+  <content contentuid="hd2fedd7bg3c4bg4c28gb7c4g17bb5ec7da66" version="1">Mostra uma mensagem curta depois de organizar. Cada jogador ainda pode desligar a sua na janela de Bolsas.</content>
+  <content contentuid="h8d0b2646ge36ag4d08g83e7gd6761318272e" version="1">Desligado</content>
+  <content contentuid="hdf58ec59gf816g4631ga8c5g88b485a2aae1" version="1">Resumo</content>
+  <content contentuid="h9a01c98ag065fg4d3bgb876g05ac708803d2" version="1">Bolsas</content>
+  <content contentuid="hae8e4fcegcf43g40ddg8ab3g1448a5cc137e" version="1">Dar bolsas iniciais</content>
+  <content contentuid="h487b324eg6b06g497bgb7ebga1b30b617727" version="1">Cada personagem do grupo ganha quatro bolsas já configuradas uma vez: Poções e Elixires, Pergaminhos, Munição e Arremessáveis, e Valiosos.</content>
+  <content contentuid="ha4e7ac74gb318g4269g8a84ga4ea8870e2b6" version="1">Bolsas iniciais pros companheiros também</content>
+  <content contentuid="h63c6e557g6eb0g45e6gb4f6g7d12d2fd5670" version="1">Desligado, só os personagens dos próprios jogadores ganham.</content>
+  <content contentuid="hb936ef5cg8513g4415g9cbfgf3ed61b826f0" version="1">Bolsas inteligentes por personagem</content>
+  <content contentuid="h72e7eb9dg91c5g4beegaebfg94d64a74d30a" version="1">Invocar Bolsa e Nova bolsa param nesse número de bolsas inteligentes num personagem. Bolsas deixadas no acampamento não contam.</content>
+  <content contentuid="h6b47c7c2g4d55g4121ga849ga87696bdae68" version="1">Ações</content>
+  <content contentuid="h182ef42agff3eg4db6g9cdag51060f2b38c7" version="1">Organizar agora</content>
+  <content contentuid="he285b8cag1bbag4580g8288gdd025913512c" version="1">Organiza os itens soltos de todos os seus personagens nas bolsas inteligentes deles. Organizar Inventário na barra de atalhos faz isso pra um personagem.</content>
+  <content contentuid="hac4692dfgc8b2g48f3gb188ga8a926714d43" version="1">Nova bolsa</content>
+  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Coloca uma Nova bolsa vazia no inventário do seu personagem atual, igual à ação Invocar Bolsa.</content>
+  <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">Abrir a janela de Bolsas</content>
+  <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Outro jeito de abrir a janela do Smart Bags. Normalmente você usaria um item Regras da Bolsa ou Organizar Inventário.</content>
+</contentList>
