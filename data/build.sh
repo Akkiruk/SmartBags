@@ -5,6 +5,8 @@ set -e
 here="$(cd "$(dirname "$0")" && pwd -P)"
 src="$here/../src"
 mod="SmartBags_69442789-81b7-4f9b-a185-b1f05f97312c"
+# a global nothing sets is nil in game and fails quietly, catch it here
+python -I "$here/../../tools/lua-globals.py" "$src/Mods/$mod/ScriptExtender/Lua"
 divine="${DIVINE:-/c/Users/rboon/Tools/Divine/Divine.exe}"
 w() { cygpath -w "$1"; }
 

@@ -17,10 +17,10 @@ for _, name in ipairs({ "List", "Save", "Preview", "Sort", "New", "Smart", "Kept
 end
 Lang.hello(Net.Lang)
 
-function uid(s)
-    if type(s) ~= "string" or #s < 36 then return nil end
-    local g = s:sub(-36)
-    if g ~= "00000000-0000-0000-0000-000000000000" then return g end
+function uid(value)
+    if type(value) ~= "string" or #value < 36 then return nil end
+    local guid = value:sub(-36)
+    if guid ~= "00000000-0000-0000-0000-000000000000" then return guid end
 end
 
 SPELLS = { sort = "SmartBags_SortInventory", summon = "SmartBags_SummonBag", rules = "SmartBags_RulesOpen" }

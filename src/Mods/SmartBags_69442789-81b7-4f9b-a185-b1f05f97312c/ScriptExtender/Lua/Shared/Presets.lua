@@ -88,11 +88,11 @@ Presets.fields = {
 }
 
 Presets.fieldById = {}
-for _, f in ipairs(Presets.fields) do
-    Presets.fieldById[f.id] = f
-    if f.opts then
-        f.ok = {}
-        for _, o in ipairs(f.opts) do f.ok[o[1]] = o[2] end
+for _, field in ipairs(Presets.fields) do
+    Presets.fieldById[field.id] = field
+    if field.opts then
+        field.ok = {}
+        for _, option in ipairs(field.opts) do field.ok[option[1]] = option[2] end
     end
 end
 
@@ -105,7 +105,7 @@ Presets.styles = {
     { id = "backpack2", label = N("Backpack 2"), tpl = "56427fbf-a074-45eb-9e98-81ef6e377a2c" },
 }
 Presets.styleById = {}
-for _, s in ipairs(Presets.styles) do Presets.styleById[s.id] = s end
+for _, style in ipairs(Presets.styles) do Presets.styleById[style.id] = style end
 
 -- Our own templates (RootTemplates/_merged.lsf). Saves point at these, never change the ids.
 Presets.RULES = "77f98c37-afe8-4c00-83d8-fa8438fb486f"
@@ -121,7 +121,7 @@ Presets.native = {
     coatings = { tpl = "c55a4c1f-4ba4-4122-b0ea-85349a5dbb3c", grabs = N("weapon coatings"), tags = { "COATING", "ALCH_SOLUTION_COATING" } },
 }
 Presets.nativeByTpl = {}
-for kind, n in pairs(Presets.native) do Presets.nativeByTpl[n.tpl] = kind end
+for kind, native in pairs(Presets.native) do Presets.nativeByTpl[native.tpl] = kind end
 
 -- keychain, alchemy pouch, camp supply sack: the engine fills these itself
 Presets.noSmart = {
@@ -130,47 +130,47 @@ Presets.noSmart = {
     ["efcb70b7-868b-4214-968a-e23f6ad586bc"] = true,
 }
 
-local function set(str)
-    local s = {}
-    for w in str:gmatch("[^,]+") do s[w] = true end
-    return s
+local function setOf(text)
+    local result = {}
+    for word in text:gmatch("[^,]+") do result[word] = true end
+    return result
 end
 
 local function weapons(id, name, groups)
-    return { id = id, name = name, prio = 60, rules = { { type = set("weapon"), wgroup = set(groups) } } }
+    return { id = id, name = name, prio = 60, rules = { { type = setOf("weapon"), wgroup = setOf(groups) } } }
 end
 
-local gear = { type = set("weapon,shield,armor,jewelry"), rarity = set("Common") }
-local gems = { type = set("gem") }
-local loot = { type = set("misc"), value = { min = 50 } }
+local gear = { type = setOf("weapon,shield,armor,jewelry"), rarity = setOf("Common") }
+local gems = { type = setOf("gem") }
+local loot = { type = setOf("misc"), value = { min = 50 } }
 
 Presets.list = {
-    { id = "potions", name = N("Potions & Elixirs"), prio = 50, native = "potions", rules = { { type = set("potion,elixir") } } },
-    { id = "scrolls", name = N("Scrolls"), prio = 50, native = "scrolls", rules = { { type = set("scroll") } } },
-    { id = "lowscrolls", name = N("Low Scrolls (up to 3)"), prio = 55, rules = { { type = set("scroll"), level = { min = 0, max = 3 } } } },
-    { id = "highscrolls", name = N("High Scrolls (4+)"), prio = 55, rules = { { type = set("scroll"), level = { min = 4, max = 9 } } } },
-    { id = "ammo", name = N("Ammo"), prio = 55, native = "ammo", rules = { { type = set("arrow") } } },
-    { id = "throwables", name = N("Throwables"), prio = 55, native = "throwables", rules = { { type = set("grenade") } } },
-    { id = "coatings", name = N("Coatings"), prio = 55, native = "coatings", rules = { { type = set("coating") } } },
-    { id = "ammomix", name = N("Ammo & Throwables"), prio = 50, rules = { { type = set("arrow,coating,grenade") } } },
-    { id = "camp", name = N("Camp Supplies"), prio = 50, rules = { { type = set("camp") } },
+    { id = "potions", name = N("Potions & Elixirs"), prio = 50, native = "potions", rules = { { type = setOf("potion,elixir") } } },
+    { id = "scrolls", name = N("Scrolls"), prio = 50, native = "scrolls", rules = { { type = setOf("scroll") } } },
+    { id = "lowscrolls", name = N("Low Scrolls (up to 3)"), prio = 55, rules = { { type = setOf("scroll"), level = { min = 0, max = 3 } } } },
+    { id = "highscrolls", name = N("High Scrolls (4+)"), prio = 55, rules = { { type = setOf("scroll"), level = { min = 4, max = 9 } } } },
+    { id = "ammo", name = N("Ammo"), prio = 55, native = "ammo", rules = { { type = setOf("arrow") } } },
+    { id = "throwables", name = N("Throwables"), prio = 55, native = "throwables", rules = { { type = setOf("grenade") } } },
+    { id = "coatings", name = N("Coatings"), prio = 55, native = "coatings", rules = { { type = setOf("coating") } } },
+    { id = "ammomix", name = N("Ammo & Throwables"), prio = 50, rules = { { type = setOf("arrow,coating,grenade") } } },
+    { id = "camp", name = N("Camp Supplies"), prio = 50, rules = { { type = setOf("camp") } },
         tip = N("The vanilla camp supply sack grabs these first if you carry one.") },
-    { id = "alchemy", name = N("Alchemy"), prio = 50, rules = { { type = set("ingredient") } },
+    { id = "alchemy", name = N("Alchemy"), prio = 50, rules = { { type = setOf("ingredient") } },
         tip = N("The vanilla alchemy pouch grabs these first. Only useful if you don't carry one.") },
     { id = "valuables", name = N("Valuables"), prio = 40, rules = { gems, loot } },
-    { id = "bookskeys", name = N("Books & Keys"), prio = 50, rules = { { type = set("book,key") } },
+    { id = "bookskeys", name = N("Books & Keys"), prio = 50, rules = { { type = setOf("book,key") } },
         tip = N("The vanilla keychain still grabs keys first if you carry one.") },
-    { id = "dyes", name = N("Dyes"), prio = 50, rules = { { type = set("dye") } } },
-    { id = "tools", name = N("Tools"), prio = 50, rules = { { type = set("tool") } } },
+    { id = "dyes", name = N("Dyes"), prio = 50, rules = { { type = setOf("dye") } } },
+    { id = "tools", name = N("Tools"), prio = 50, rules = { { type = setOf("tool") } } },
     { id = "commongear", name = N("Common Gear"), prio = 30, rules = { gear } },
     -- Loot is only what no quest asks for, and the things people keep for later (moulds for the
     -- forge, infernal iron for the armour, torches, bombs) stay out by name.
     { id = "junk", name = N("Junk to Sell"), prio = 10, wares = true,
-        rules = { { type = set("weapon,shield,armor,jewelry"), rarity = set("Common"), quest = "no" },
-            { type = set("gem"), quest = "no" },
-            { type = set("misc"), value = { min = 50 }, quest = "no" },
-            { type = set("misc"), rarity = set("Common"), quest = "no" },
-            { type = set("camp,ingredient,misc"), name = "rotten" },
+        rules = { { type = setOf("weapon,shield,armor,jewelry"), rarity = setOf("Common"), quest = "no" },
+            { type = setOf("gem"), quest = "no" },
+            { type = setOf("misc"), value = { min = 50 }, quest = "no" },
+            { type = setOf("misc"), rarity = setOf("Common"), quest = "no" },
+            { type = setOf("camp,ingredient,misc"), name = "rotten" },
             { wares = "yes" } },
         -- words that are in the stats names too (WPN_Torch, OBJ_InfernalPlate, ..._Mold), so they work in every language
         block = { { name = "Torch" }, { name = "Infernal" }, { name = "Mold" }, { name = "Resonance" },
@@ -185,54 +185,54 @@ Presets.list = {
     weapons("thrown", N("Javelins, Darts & Slings"), "Javelins,Darts,Slings"),
     weapons("picks", N("War Picks"), "Warpicks"),
     weapons("firearms", N("Firearms"), "Firearms"),
-    { id = "shields", name = N("Shields"), prio = 60, rules = { { type = set("shield") } } },
-    { id = "heavyarmor", name = N("Heavy Armor"), prio = 60, rules = { { type = set("armor"), armor = set("RingMail,ChainMail,Splint,Plate") } } },
-    { id = "jewelry", name = N("Rings & Amulets"), prio = 50, rules = { { type = set("jewelry") } } },
-    { id = "clothes", name = N("Camp Clothes"), prio = 50, rules = { { type = set("clothes") } } },
-    { id = "questnotes", name = N("Important Notes"), prio = 80, rules = { { type = set("book"), quest = "yes" } },
+    { id = "shields", name = N("Shields"), prio = 60, rules = { { type = setOf("shield") } } },
+    { id = "heavyarmor", name = N("Heavy Armor"), prio = 60, rules = { { type = setOf("armor"), armor = setOf("RingMail,ChainMail,Splint,Plate") } } },
+    { id = "jewelry", name = N("Rings & Amulets"), prio = 50, rules = { { type = setOf("jewelry") } } },
+    { id = "clothes", name = N("Camp Clothes"), prio = 50, rules = { { type = setOf("clothes") } } },
+    { id = "questnotes", name = N("Important Notes"), prio = 80, rules = { { type = setOf("book"), quest = "yes" } },
         tip = N("Letters, journals and notes a quest looks at, story ones included. Set to win, so a junk bag never gets them.") },
     { id = "empty", name = N("Empty"), prio = 0, rules = {} },
 }
 Presets.byId = {}
-for _, p in ipairs(Presets.list) do Presets.byId[p.id] = p end
+for _, preset in ipairs(Presets.list) do Presets.byId[preset.id] = preset end
 
 -- Junk to Sell up to 1.0.7. A bag that still has exactly this gets the new one.
 local OLD_JUNK = { gear, gems, loot }
 
-local function canon(rules)
-    local out = {}
-    for _, r in ipairs(rules or {}) do
+local function canonical(rules)
+    local lines = {}
+    for _, rule in ipairs(rules or {}) do
         local keys = {}
-        for k in pairs(r) do keys[#keys + 1] = k end
+        for key in pairs(rule) do keys[#keys + 1] = key end
         table.sort(keys)
         local parts = {}
-        for _, k in ipairs(keys) do
-            local v = r[k]
-            if type(v) == "table" and (v.min or v.max) then
-                v = tostring(v.min) .. ".." .. tostring(v.max)
-            elseif type(v) == "table" then
-                local s = {}
-                for w in pairs(v) do s[#s + 1] = w end
-                table.sort(s)
-                v = table.concat(s, ",")
+        for _, key in ipairs(keys) do
+            local ruleValue = rule[key]
+            if type(ruleValue) == "table" and (ruleValue.min or ruleValue.max) then
+                ruleValue = tostring(ruleValue.min) .. ".." .. tostring(ruleValue.max)
+            elseif type(ruleValue) == "table" then
+                local words = {}
+                for word in pairs(ruleValue) do words[#words + 1] = word end
+                table.sort(words)
+                ruleValue = table.concat(words, ",")
             end
-            parts[#parts + 1] = k .. "=" .. tostring(v)
+            parts[#parts + 1] = key .. "=" .. tostring(ruleValue)
         end
-        out[#out + 1] = table.concat(parts, ";")
+        lines[#lines + 1] = table.concat(parts, ";")
     end
-    return table.concat(out, "|")
+    return table.concat(lines, "|")
 end
 
 -- the 1.0.8 block list, by English names only
 local OLD_BLOCK = { { name = "Torch" }, { name = "Infernal Iron" }, { name = "Mould" }, { name = "Resonance Stone" },
     { name = "Runepowder" }, { name = "Barrel" } }
 
-function Presets.oldBlock(d)
-    return canon(d.block) == canon(OLD_BLOCK)
+function Presets.oldBlock(bagData)
+    return canonical(bagData.block) == canonical(OLD_BLOCK)
 end
 
-function Presets.oldJunk(d)
-    return canon(d.rules) == canon(OLD_JUNK) and not next(d.block or {}) and not next(d.skip or {}) and not next(d.take or {})
+function Presets.oldJunk(bagData)
+    return canonical(bagData.rules) == canonical(OLD_JUNK) and not next(bagData.block or {}) and not next(bagData.skip or {}) and not next(bagData.take or {})
 end
 
 -- plain vanilla bags on purpose: a built-in one is our template, and it would vanish with
@@ -253,58 +253,58 @@ Presets.MAX_CAP = 40
 local GUID = "^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$"
 Presets.GUID = GUID
 
-local function str(s)
-    if type(s) ~= "string" then return nil end
-    s = s:gsub("[%c]", ""):sub(1, 64)
-    return s ~= "" and s or nil
+local function cleanText(rawValue)
+    if type(rawValue) ~= "string" then return nil end
+    rawValue = rawValue:gsub("[%c]", ""):sub(1, 64)
+    return rawValue ~= "" and rawValue or nil
 end
 
-local function num(v, lo, hi, float)
-    v = tonumber(v)
-    if not v or v ~= v then return nil end
-    if not float then v = math.floor(v) end
-    return math.max(lo, math.min(hi, v))
+local function cleanNumber(rawValue, lowest, highest, float)
+    rawValue = tonumber(rawValue)
+    if not rawValue or rawValue ~= rawValue then return nil end
+    if not float then rawValue = math.floor(rawValue) end
+    return math.max(lowest, math.min(highest, rawValue))
 end
 
-local function cleanField(f, v)
-    if f.kind == "set" or f.kind == "tags" then
-        if type(v) ~= "table" then return nil end
-        local out, n = {}, 0
-        for k, on in pairs(v) do
+local function cleanField(field, rawValue)
+    if field.kind == "set" or field.kind == "tags" then
+        if type(rawValue) ~= "table" then return nil end
+        local result, count = {}, 0
+        for rawKey, on in pairs(rawValue) do
             -- json arrays come back as lists, sets as maps
-            local key = type(k) == "number" and on or k
-            if (on == true or type(k) == "number") and type(key) == "string" and n < 40 then
-                if f.ok and f.ok[key] or (f.kind == "tags" and key:match("^[%w_]+$") and #key <= 64) then
-                    out[key] = true
-                    n = n + 1
+            local key = type(rawKey) == "number" and on or rawKey
+            if (on == true or type(rawKey) == "number") and type(key) == "string" and count < 40 then
+                if field.ok and field.ok[key] or (field.kind == "tags" and key:match("^[%w_]+$") and #key <= 64) then
+                    result[key] = true
+                    count = count + 1
                 end
             end
         end
-        return n > 0 and out or nil
-    elseif f.kind == "pick" then
-        return f.ok[v] and v or nil
-    elseif f.kind == "range" then
-        if type(v) ~= "table" then return nil end
-        local lo, hi = num(v.min, f.lo, f.hi, f.float), num(v.max, f.lo, f.hi, f.float)
-        if lo and hi and lo > hi then lo, hi = hi, lo end
-        if not lo and not hi then return nil end
-        return { min = lo, max = hi }
-    elseif f.kind == "text" then
-        return str(v)
+        return count > 0 and result or nil
+    elseif field.kind == "pick" then
+        return field.ok[rawValue] and rawValue or nil
+    elseif field.kind == "range" then
+        if type(rawValue) ~= "table" then return nil end
+        local lowest, highest = cleanNumber(rawValue.min, field.lo, field.hi, field.float), cleanNumber(rawValue.max, field.lo, field.hi, field.float)
+        if lowest and highest and lowest > highest then lowest, highest = highest, lowest end
+        if not lowest and not highest then return nil end
+        return { min = lowest, max = highest }
+    elseif field.kind == "text" then
+        return cleanText(rawValue)
     end
 end
 
 -- Anything coming from a client goes through here before it touches a bag.
-function Presets.clean(d)
-    if type(d) ~= "table" then return nil end
-    local out = {
+function Presets.clean(rawData)
+    if type(rawData) ~= "table" then return nil end
+    local result = {
         v = 1,
-        name = str(d.name) or "Smart bag",
-        on = d.on ~= false,
-        prio = num(d.prio, 0, 100) or 50,
-        special = d.special == true,
-        wares = d.wares == true,
-        n = tonumber(d.n),
+        name = cleanText(rawData.name) or "Smart bag",
+        on = rawData.on ~= false,
+        prio = cleanNumber(rawData.prio, 0, 100) or 50,
+        special = rawData.special == true,
+        wares = rawData.wares == true,
+        n = tonumber(rawData.n),
         rules = {},
         block = {},
         skip = {},
@@ -312,126 +312,126 @@ function Presets.clean(d)
     }
     -- block is the same kind of rule list, for what the bag never takes
     for _, key in ipairs({ "rules", "block" }) do
-        for _, r in ipairs(type(d[key]) == "table" and d[key] or {}) do
-            if #out[key] >= Presets.MAX_RULES then break end
-            local rule, n = {}, 0
-            if type(r) == "table" then
-                for k, v in pairs(r) do
-                    local f = Presets.fieldById[k]
-                    if f and n < Presets.MAX_FIELDS then
-                        local val = cleanField(f, v)
-                        if val ~= nil then
-                            rule[k] = val
-                            n = n + 1
+        for _, rawRule in ipairs(type(rawData[key]) == "table" and rawData[key] or {}) do
+            if #result[key] >= Presets.MAX_RULES then break end
+            local rule, kept = {}, 0
+            if type(rawRule) == "table" then
+                for fieldId, value in pairs(rawRule) do
+                    local field = Presets.fieldById[fieldId]
+                    if field and kept < Presets.MAX_FIELDS then
+                        local cleaned = cleanField(field, value)
+                        if cleaned ~= nil then
+                            rule[fieldId] = cleaned
+                            kept = kept + 1
                         end
                     end
                 end
             end
             -- an empty rule would match everything, so it's dropped
-            if n > 0 then out[key][#out[key] + 1] = rule end
+            if kept > 0 then result[key][#result[key] + 1] = rule end
         end
     end
     for _, key in ipairs({ "skip", "take" }) do
-        local n = 0
-        for k, v in pairs(type(d[key]) == "table" and d[key] or {}) do
-            if type(k) == "string" and k:match(GUID) and n < Presets.MAX_SKIP then
-                out[key][k] = str(v) or k
-                n = n + 1
+        local kept = 0
+        for templateId, name in pairs(type(rawData[key]) == "table" and rawData[key] or {}) do
+            if type(templateId) == "string" and templateId:match(GUID) and kept < Presets.MAX_SKIP then
+                result[key][templateId] = cleanText(name) or templateId
+                kept = kept + 1
             end
         end
     end
-    return out
+    return result
 end
 
-function Presets.copy(t)
-    if type(t) ~= "table" then return t end
-    local c = {}
-    for k, v in pairs(t) do c[k] = Presets.copy(v) end
-    return c
+function Presets.copy(source)
+    if type(source) ~= "table" then return source end
+    local result = {}
+    for key, child in pairs(source) do result[key] = Presets.copy(child) end
+    return result
 end
 
-local function picked(f, v, plural)
-    local names = {}
-    if f.opts then
-        for _, o in ipairs(f.opts) do
-            if v[o[1]] then
-                local s = plural and o[3] or o[2]
-                local t = L(s)
+local function pickedNames(field, fieldValue, plural)
+    local nameList = {}
+    if field.opts then
+        for _, option in ipairs(field.opts) do
+            if fieldValue[option[1]] then
+                local english = plural and option[3] or option[2]
+                local translated = L(english)
                 -- "Potions or elixirs", a translation keeps the case it was given
-                if plural and #names > 0 and t == s then t = s:lower() end
-                names[#names + 1] = t
+                if plural and #nameList > 0 and translated == english then translated = english:lower() end
+                nameList[#nameList + 1] = translated
             end
         end
     else
-        for k in pairs(v) do names[#names + 1] = k end
-        table.sort(names)
+        for name in pairs(fieldValue) do nameList[#nameList + 1] = name end
+        table.sort(nameList)
     end
-    return names
+    return nameList
 end
 
-local function list(names)
-    if #names > 5 then
-        return L("%s or %d more", table.concat(names, ", ", 1, 3), #names - 3)
-    elseif #names > 1 then
-        return L("%s or %s", table.concat(names, ", ", 1, #names - 1), names[#names])
+local function joinNames(nameList)
+    if #nameList > 5 then
+        return L("%s or %d more", table.concat(nameList, ", ", 1, 3), #nameList - 3)
+    elseif #nameList > 1 then
+        return L("%s or %s", table.concat(nameList, ", ", 1, #nameList - 1), nameList[#nameList])
     end
-    return names[1] or ""
+    return nameList[1] or ""
 end
 
-local function range(f, v)
-    local lo, hi = v.min, v.max
-    if lo and lo <= f.lo then lo = nil end
-    if hi and hi >= f.hi then hi = nil end
-    local a, b = lo and ("%g"):format(lo), hi and ("%g"):format(hi)
-    if lo and hi then
-        if lo == hi then return L(f.say.is, a) end
-        return L(f.say.from, a, b)
+local function rangeText(field, fieldValue)
+    local low, high = fieldValue.min, fieldValue.max
+    if low and low <= field.lo then low = nil end
+    if high and high >= field.hi then high = nil end
+    local lowText, highText = low and ("%g"):format(low), high and ("%g"):format(high)
+    if low and high then
+        if low == high then return L(field.say.is, lowText) end
+        return L(field.say.from, lowText, highText)
     end
-    if lo then return L(f.say.min, a) end
-    if hi then return L(f.say.max, b) end
-    return L(f.say.any)
+    if low then return L(field.say.min, lowText) end
+    if high then return L(field.say.max, highText) end
+    return L(field.say.any)
 end
 
 -- button text for a set or tag picker
-function Presets.fieldText(f, v)
-    local names = picked(f, v)
-    return #names > 0 and list(names) or L("Pick...")
+function Presets.fieldText(field, fieldValue)
+    local nameList = pickedNames(field, fieldValue)
+    return #nameList > 0 and joinNames(nameList) or L("Pick...")
 end
 
 -- one rule as a sentence, "Weapons that are Longswords or Rapiers"
-function Presets.ruleText(r)
-    local types = r.type and not r.type.any and picked(Presets.fieldById.type, r.type, true) or {}
+function Presets.ruleText(rule)
+    local types = rule.type and not rule.type.any and pickedNames(Presets.fieldById.type, rule.type, true) or {}
     local bits, bare = {}, {}
-    for _, f in ipairs(Presets.fields) do
-        local v = r[f.id]
-        if v ~= nil and f.id ~= "type" then
-            local s
-            if f.kind == "set" and v.any then
+    for _, field in ipairs(Presets.fields) do
+        local fieldValue = rule[field.id]
+        if fieldValue ~= nil and field.id ~= "type" then
+            local text
+            if field.kind == "set" and fieldValue.any then
                 -- Any weapon reads like a kind of item: "Weapons that are Rare"
-                local s0 = f.opts[1][3]
-                local t = L(s0)
-                types[#types + 1] = (#types > 0 and t == s0) and t:lower() or t
-            elseif f.kind == "set" or f.kind == "tags" then
-                local names = picked(f, v)
-                if #names > 0 then
-                    s = L(f.say, list(names))
-                    if f.say == "that are %s" then bare[#bits + 1] = list(names) end
+                local english = field.opts[1][3]
+                local translated = L(english)
+                types[#types + 1] = (#types > 0 and translated == english) and translated:lower() or translated
+            elseif field.kind == "set" or field.kind == "tags" then
+                local nameList = pickedNames(field, fieldValue)
+                if #nameList > 0 then
+                    text = L(field.say, joinNames(nameList))
+                    if field.say == "that are %s" then bare[#bits + 1] = joinNames(nameList) end
                 end
-            elseif f.kind == "pick" then
-                local p = f.phrase and f.phrase[v]
-                s = p and L(p) or L("(%s only)", (f.ok[v] or v):lower())
-            elseif f.kind == "range" then
-                s = range(f, v)
-            elseif v ~= "" then
-                s = L('with "%s" in the name', v)
+            elseif field.kind == "pick" then
+                local phrase = field.phrase and field.phrase[fieldValue]
+                text = phrase and L(phrase) or L("(%s only)", (field.ok[fieldValue] or fieldValue):lower())
+            elseif field.kind == "range" then
+                text = rangeText(field, fieldValue)
+            elseif fieldValue ~= "" then
+                text = L('with "%s" in the name', fieldValue)
             end
-            bits[#bits + 1] = s
+            bits[#bits + 1] = text
         end
     end
-    local what = list(types)
+    local what = joinNames(types)
     if what == "" then
         if #bits == 0 then
-            return r.type and r.type.any and L("Anything at all") or L("(nothing picked yet, so this rule does nothing)")
+            return rule.type and rule.type.any and L("Anything at all") or L("(nothing picked yet, so this rule does nothing)")
         end
         what = L("Anything")
         -- "Anything Common (white)", not "Anything that are Common (white)"

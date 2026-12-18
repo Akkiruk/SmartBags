@@ -7,49 +7,49 @@ local compat = false
 
 local function saveReg()
     local bags = {}
-    for g in pairs(Sort.known) do bags[g] = true end
+    for bagGuid in pairs(Sort.known) do bags[bagGuid] = true end
     Ext.Vars.GetModVariables(ModuleUUID).SmartBags = { bags = bags, serial = serial, settings = Sort.settings, mine = Sort.mine }
 end
 
 local function loadReg()
-    local r = Ext.Vars.GetModVariables(ModuleUUID).SmartBags or {}
+    local saved = Ext.Vars.GetModVariables(ModuleUUID).SmartBags or {}
     Sort.known = {}
-    for g in pairs(r.bags or {}) do Sort.known[g] = true end
-    serial = tonumber(r.serial) or 0
-    Sort.settings = type(r.settings) == "table" and r.settings or {}
+    for bagGuid in pairs(saved.bags or {}) do Sort.known[bagGuid] = true end
+    serial = tonumber(saved.serial) or 0
+    Sort.settings = type(saved.settings) == "table" and saved.settings or {}
     -- presets people saved from their own bags, shared by everyone in this save
-    Sort.mine = type(r.mine) == "table" and r.mine or {}
+    Sort.mine = type(saved.mine) == "table" and saved.mine or {}
 end
 
 local MAX_MINE = 30
 
 local function mineById(id)
-    for _, p in ipairs(Sort.mine or {}) do
-        if p.id == id then return p end
+    for _, preset in ipairs(Sort.mine or {}) do
+        if preset.id == id then return preset end
     end
 end
 
 local function refreshParty()
     Sort.party = {}
     for _, row in pairs(Osi.DB_PartyMembers:Get(nil) or {}) do
-        local c = uid(row[1])
-        if c and Osi.IsSummon(c) ~= 1 then Sort.party[c] = true end
+        local member = uid(row[1])
+        if member and Osi.IsSummon(member) ~= 1 then Sort.party[member] = true end
     end
     Sort.dirty()
 end
 
-local function isAvatar(char)
-    return #(Osi.DB_Avatars:Get(char) or {}) > 0
+local function isAvatar(charGuid)
+    return #(Osi.DB_Avatars:Get(charGuid) or {}) > 0
 end
 
 -- A story name only gets its text on the host. Everyone else gets the handle and shows
 -- "Not Found", so the host sends the text along.
 local function nameList()
     local list = {}
-    for g in pairs(Sort.known) do
-        local e = Ext.Entity.Get(g)
-        local h = e and e.DisplayName and e.DisplayName.Name.Handle.Handle
-        if h and h:find("^ResStr_") then list[h] = Osi.ResolveTranslatedString(h) end
+    for bagGuid in pairs(Sort.known) do
+        local bagEntity = Ext.Entity.Get(bagGuid)
+        local handle = bagEntity and bagEntity.DisplayName and bagEntity.DisplayName.Name.Handle.Handle
+        if handle and handle:find("^ResStr_") then list[handle] = Osi.ResolveTranslatedString(handle) end
     end
     return list
 end
@@ -68,20 +68,20 @@ end
 -- The game doesn't save story display names, so these go back on at every load.
 -- A bag with no data isn't dropped from the registry here, Vars might just not be ready yet.
 local function renameAll()
-    for g in pairs(Sort.known) do
-        local d = Sort.bagData(g)
-        if d then Osi.SetStoryDisplayName(g, d.name) end
+    for bagGuid in pairs(Sort.known) do
+        local bagData = Sort.bagData(bagGuid)
+        if bagData then Osi.SetStoryDisplayName(bagGuid, bagData.name) end
     end
     pushNames()
 end
 
 -- Bags that weren't loaded yet at the rename above (Vars late, sitting in camp) end up with the
 -- plain "Pouch" name. Their own name is still in their data, so put it back whenever we see one.
-local function fixName(g)
-    local d = Sort.bagData(g)
-    local h = d and d.name and Osi.GetDisplayName(g)
-    if not h or Osi.ResolveTranslatedString(h) == d.name then return false end
-    Osi.SetStoryDisplayName(g, d.name)
+local function fixName(bagGuid)
+    local bagData = Sort.bagData(bagGuid)
+    local handle = bagData and bagData.name and Osi.GetDisplayName(bagGuid)
+    if not handle or Osi.ResolveTranslatedString(handle) == bagData.name then return false end
+    Osi.SetStoryDisplayName(bagGuid, bagData.name)
     return true
 end
 
@@ -89,32 +89,32 @@ end
 -- so send the name over again
 local function fixNames(resend)
     local fixed = false
-    for g in pairs(Sort.known) do
-        if fixName(g) then
+    for bagGuid in pairs(Sort.known) do
+        if fixName(bagGuid) then
             fixed = true
         elseif resend then
-            local e = Ext.Entity.Get(g)
-            if e and e.DisplayName then e:Replicate("DisplayName") end
+            local bagEntity = Ext.Entity.Get(bagGuid)
+            if bagEntity and bagEntity.DisplayName then bagEntity:Replicate("DisplayName") end
         end
     end
     if fixed then pushNames() end
 end
 
-local function say(char, text)
-    Osi.ShowNotification(char, text)
-    local user = Osi.GetReservedUserID(char)
-    if user then Net.Toast:SendToClient({ char = char, text = text }, user) end
+local function say(charGuid, message)
+    Osi.ShowNotification(charGuid, message)
+    local userId = Osi.GetReservedUserID(charGuid)
+    if userId then Net.Toast:SendToClient({ char = charGuid, text = message }, userId) end
 end
 
-local function setBag(bag, d)
-    local e = Ext.Entity.Get(bag)
-    if not e then
-        Ext.Utils.PrintWarning("[SmartBags] bag " .. bag .. " never showed up, left it as a plain bag")
+local function setBag(bagGuid, bagData)
+    local bagEntity = Ext.Entity.Get(bagGuid)
+    if not bagEntity then
+        Ext.Utils.PrintWarning("[SmartBags] bag " .. bagGuid .. " never showed up, left it as a plain bag")
         return false
     end
-    e.Vars.SmartBags_Bag = d
-    Osi.SetStoryDisplayName(bag, d.name)
-    Sort.known[bag] = true
+    bagEntity.Vars.SmartBags_Bag = bagData
+    Osi.SetStoryDisplayName(bagGuid, bagData.name)
+    Sort.known[bagGuid] = true
     saveReg()
     Sort.dirty()
     pushNames()
@@ -124,505 +124,505 @@ end
 -- bags spawned but not set up yet, so quick casts can't get past the cap
 local making = {}
 
-local function bagCount(char)
-    return #Sort.allBags(char) + (making[char] or 0)
+local function bagCount(charGuid)
+    return #Sort.allBags(charGuid) + (making[charGuid] or 0)
 end
 
--- preset is a preset id, or a whole bag setup when copying one. tpl overrides the look.
-local function newBag(char, styleId, preset, name, native, tpl)
-    local p = type(preset) == "table" and preset or Presets.byId[preset] or mineById(preset) or Presets.byId.empty
-    tpl = tpl or (Presets.styleById[styleId] or Presets.styles[1]).tpl
-    if native and p.native then tpl = Presets.native[p.native].tpl end
-    local bag = uid(Osi.CreateAtObject(tpl, char, 0, 0, "", 1))
-    if not bag then return nil end
+-- preset is a preset id, or a whole bag setup when copying one. templateId overrides the look.
+local function newBag(charGuid, styleId, preset, bagName, native, templateId)
+    local source = type(preset) == "table" and preset or Presets.byId[preset] or mineById(preset) or Presets.byId.empty
+    templateId = templateId or (Presets.styleById[styleId] or Presets.styles[1]).tpl
+    if native and source.native then templateId = Presets.native[source.native].tpl end
+    local bagGuid = uid(Osi.CreateAtObject(templateId, charGuid, 0, 0, "", 1))
+    if not bagGuid then return nil end
     -- straight into the inventory, so even a bag that never gets set up isn't left on the floor
-    Osi.ToInventory(bag, char, 1, 0, 0)
-    making[char] = (making[char] or 0) + 1
+    Osi.ToInventory(bagGuid, charGuid, 1, 0, 0)
+    making[charGuid] = (making[charGuid] or 0) + 1
 
     serial = serial + 1
     -- a built-in preset's name is English, the bag gets it in its owner's language once
-    if not name then name = Presets.byId[p.id] == p and LC(char, p.name) or p.name end
-    local d = Presets.clean({ name = name, prio = p.prio, wares = p.wares, special = p.special,
-        rules = Presets.copy(p.rules), block = Presets.copy(p.block or {}),
-        take = Presets.copy(p.take or {}), skip = Presets.copy(p.skip or {}) })
-    d.n = serial
+    if not bagName then bagName = Presets.byId[source.id] == source and LC(charGuid, source.name) or source.name end
+    local bagData = Presets.clean({ name = bagName, prio = source.prio, wares = source.wares, special = source.special,
+        rules = Presets.copy(source.rules), block = Presets.copy(source.block or {}),
+        take = Presets.copy(source.take or {}), skip = Presets.copy(source.skip or {}) })
+    bagData.n = serial
 
     local function finish()
-        making[char] = math.max(0, (making[char] or 1) - 1)
-        if setBag(bag, d) then Rules.check({ bag }, {}) end
+        making[charGuid] = math.max(0, (making[charGuid] or 1) - 1)
+        if setBag(bagGuid, bagData) then Rules.check({ bagGuid }, {}) end
     end
-    if Ext.Entity.Get(bag) then
+    if Ext.Entity.Get(bagGuid) then
         finish()
     else
         Ext.Timer.WaitFor(200, finish)
     end
-    return bag
+    return bagGuid
 end
 
-local function giveStarter(char)
+local function giveStarter(charGuid)
     if not Sort.setting("enabled") or not Sort.setting("starter_bags") then return end
-    if not Sort.party[char] then return end
-    if not Sort.setting("starter_companions") and not isAvatar(char) then return end
-    local e = Ext.Entity.Get(char)
-    if not e or e.Vars.SmartBags_Starter then return end
-    e.Vars.SmartBags_Starter = true
-    for _, s in ipairs(Presets.starter) do newBag(char, s.style, s.preset, nil, s.native) end
-    say(char, LC(char, "Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs.",
-        Classify.name(char), #Presets.starter))
+    if not Sort.party[charGuid] then return end
+    if not Sort.setting("starter_companions") and not isAvatar(charGuid) then return end
+    local charEntity = Ext.Entity.Get(charGuid)
+    if not charEntity or charEntity.Vars.SmartBags_Starter then return end
+    charEntity.Vars.SmartBags_Starter = true
+    for _, starter in ipairs(Presets.starter) do newBag(charGuid, starter.style, starter.preset, nil, starter.native) end
+    say(charGuid, LC(charGuid, "Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs.",
+        Classify.name(charGuid), #Presets.starter))
 end
 
 -- AddSpell sticks in the save, so this only does anything once per character
-local function grant(char)
-    for _, s in ipairs({ SPELLS.sort, SPELLS.summon }) do
-        if Osi.HasSpell(char, s) ~= 1 then Osi.AddSpell(char, s, 0, 0) end
+local function grantSpells(charGuid)
+    for _, spellName in ipairs({ SPELLS.sort, SPELLS.summon }) do
+        if Osi.HasSpell(charGuid, spellName) ~= 1 then Osi.AddSpell(charGuid, spellName, 0, 0) end
     end
 end
 
 -- the root template: a vanilla keychain placed in a level has its own local one
-local function tplOf(g)
-    local t = uid(Osi.GetTemplate(g))
-    if t then return t end
-    local e = Ext.Entity.Get(g)
-    return e and e.ServerItem and e.ServerItem.Template and e.ServerItem.Template.Id
+local function templateOf(itemGuid)
+    local templateId = uid(Osi.GetTemplate(itemGuid))
+    if templateId then return templateId end
+    local itemEntity = Ext.Entity.Get(itemGuid)
+    return itemEntity and itemEntity.ServerItem and itemEntity.ServerItem.Template and itemEntity.ServerItem.Template.Id
 end
 
-local function canSmart(g, char)
-    if Sort.known[g] or Osi.IsItem(g) ~= 1 then return false end
-    local e = Ext.Entity.Get(g)
-    if not e or not e.InventoryOwner or Osi.IsStoryItem(g) == 1 then return false end
-    local tpl = tplOf(g)
-    if not tpl or Presets.noSmart[tpl] then return false end
-    local ok, auto = pcall(function() return Ext.Template.GetTemplate(tpl).ContainerAutoAddOnPickup end)
-    if ok and auto == true then return false end
-    return Sort.carrier(g) == char
+local function canSmart(itemGuid, charGuid)
+    if Sort.known[itemGuid] or Osi.IsItem(itemGuid) ~= 1 then return false end
+    local itemEntity = Ext.Entity.Get(itemGuid)
+    if not itemEntity or not itemEntity.InventoryOwner or Osi.IsStoryItem(itemGuid) == 1 then return false end
+    local templateId = templateOf(itemGuid)
+    if not templateId or Presets.noSmart[templateId] then return false end
+    local ok, autoAdd = pcall(function() return Ext.Template.GetTemplate(templateId).ContainerAutoAddOnPickup end)
+    if ok and autoAdd == true then return false end
+    return Sort.carrier(itemGuid) == charGuid
 end
 
 -- Plain containers this character carries, for "Make smart"
-local function plainBags(char)
-    local out = {}
+local function plainBags(charGuid)
+    local result = {}
     local function walk(holder, depth)
-        for _, g in ipairs(Sort.itemsIn(holder)) do
-            if canSmart(g, char) then out[#out + 1] = { id = g, name = Classify.name(g) } end
-            local e = Ext.Entity.Get(g)
-            if depth < 3 and e and e.InventoryOwner then walk(g, depth + 1) end
+        for _, itemGuid in ipairs(Sort.itemsIn(holder)) do
+            if canSmart(itemGuid, charGuid) then result[#result + 1] = { id = itemGuid, name = Classify.name(itemGuid) } end
+            local itemEntity = Ext.Entity.Get(itemGuid)
+            if depth < 3 and itemEntity and itemEntity.InventoryOwner then walk(itemGuid, depth + 1) end
         end
     end
-    walk(char, 1)
-    return out
+    walk(charGuid, 1)
+    return result
 end
 
-local function keptItems(char)
-    local out = {}
-    for _, g in ipairs(Sort.loose(char)) do
-        local e = Ext.Entity.Get(g)
-        if e and e.Vars.SmartBags_Kept then out[#out + 1] = e end
+local function keptItems(charGuid)
+    local result = {}
+    for _, itemGuid in ipairs(Sort.loose(charGuid)) do
+        local itemEntity = Ext.Entity.Get(itemGuid)
+        if itemEntity and itemEntity.Vars.SmartBags_Kept then result[#result + 1] = itemEntity end
     end
-    return out
+    return result
 end
 
-local function userOf(peer)
+local function userOf(peerId)
     -- peer id to user id, same as MCM does it
-    return peer - peer % 65536 + 1
+    return peerId - peerId % 65536 + 1
 end
 
-local function isHost(user)
+local function isHost(userId)
     local host = Osi.GetHostCharacter()
-    return host ~= nil and Osi.GetReservedUserID(host) == user
+    return host ~= nil and Osi.GetReservedUserID(host) == userId
 end
 
-local function open(char, bag, list)
-    local user = Osi.GetReservedUserID(char)
-    if user then Net.Opened:SendToClient({ char = char, bag = bag, list = list, open = true }, user) end
+local function openWindow(charGuid, bagGuid, listOnly)
+    local userId = Osi.GetReservedUserID(charGuid)
+    if userId then Net.Opened:SendToClient({ char = charGuid, bag = bagGuid, list = listOnly, open = true }, userId) end
 end
 
-local function canEdit(user, char)
-    if not char or not Sort.party[char] then return false end
-    return isHost(user) or Osi.GetReservedUserID(char) == user
+local function canEdit(userId, charGuid)
+    if not charGuid or not Sort.party[charGuid] then return false end
+    return isHost(userId) or Osi.GetReservedUserID(charGuid) == userId
 end
 
 -- bags left in the camp chest belong to that chest's player
-local function canEditChest(user, chest)
-    local owner = chest and Camp.chests()[chest]
-    return owner ~= nil and (owner == user or isHost(user))
+local function canEditChest(userId, chestGuid)
+    local ownerId = chestGuid and Camp.chests()[chestGuid]
+    return ownerId ~= nil and (ownerId == userId or isHost(userId))
 end
 
-local function bagFor(user, bag)
-    bag = uid(bag)
-    if not bag or not Sort.known[bag] then return nil, LU(user, "not a smart bag") end
-    local char = Sort.carrier(bag)
-    if not char then
-        local chest = Camp.chestOf(bag)
-        if canEditChest(user, chest) then return bag, chest end
+local function bagFor(userId, bagGuid)
+    bagGuid = uid(bagGuid)
+    if not bagGuid or not Sort.known[bagGuid] then return nil, LU(userId, "not a smart bag") end
+    local charGuid = Sort.carrier(bagGuid)
+    if not charGuid then
+        local chestGuid = Camp.chestOf(bagGuid)
+        if canEditChest(userId, chestGuid) then return bagGuid, chestGuid end
     end
-    if not canEdit(user, char) then return nil, LU(user, "that bag isn't on one of your characters") end
-    return bag, char
+    if not canEdit(userId, charGuid) then return nil, LU(userId, "that bag isn't on one of your characters") end
+    return bagGuid, charGuid
 end
 
-local function handle(ch, fn)
-    ch:SetRequestHandler(function(data, peer)
-        local user = userOf(peer)
-        local ok, res = pcall(fn, type(data) == "table" and data or {}, user)
+local function onRequest(channel, handler)
+    channel:SetRequestHandler(function(request, peerId)
+        local userId = userOf(peerId)
+        local ok, result = pcall(handler, type(request) == "table" and request or {}, userId)
         if not ok then
-            Ext.Utils.PrintWarning("[SmartBags] " .. tostring(res))
-            return { error = LU(user, "something went wrong, check the SE console") }
+            Ext.Utils.PrintWarning("[SmartBags] " .. tostring(result))
+            return { error = LU(userId, "something went wrong, check the SE console") }
         end
-        return res
+        return result
     end)
 end
 
 -- a player who joins after the load asks for them
-handle(Net.Names, function(data, user)
-    if data.mute ~= nil then Sort.muted[user] = data.mute == true end
+onRequest(Net.Names, function(request, userId)
+    if request.mute ~= nil then Sort.muted[userId] = request.mute == true end
     fixNames(true)
     return nameList()
 end)
 
-handle(Net.List, function(data, user)
-    if data.mute ~= nil then Sort.muted[user] = data.mute == true end
+onRequest(Net.List, function(request, userId)
+    if request.mute ~= nil then Sort.muted[userId] = request.mute == true end
     fixNames(true)
     -- plain and kept only show for the picked character, and they're the slow part
-    local want = uid(data.char) or uid(Osi.GetCurrentCharacter(user))
+    local wanted = uid(request.char) or uid(Osi.GetCurrentCharacter(userId))
     local chars = {}
-    local list = {}
-    for c in pairs(Sort.party) do list[#list + 1] = c end
-    table.sort(list)
-    for _, c in ipairs(list) do
-        if canEdit(user, c) then
+    local members = {}
+    for member in pairs(Sort.party) do members[#members + 1] = member end
+    table.sort(members)
+    for _, charGuid in ipairs(members) do
+        if canEdit(userId, charGuid) then
             local bags = {}
-            for _, b in ipairs(Sort.allBags(c)) do
-                local n = 0
-                for _, g in ipairs(Sort.itemsIn(b.id)) do
-                    if not Rules.is(g) then n = n + 1 end
+            for _, bagInfo in ipairs(Sort.allBags(charGuid)) do
+                local count = 0
+                for _, itemGuid in ipairs(Sort.itemsIn(bagInfo.id)) do
+                    if not Rules.is(itemGuid) then count = count + 1 end
                 end
-                bags[#bags + 1] = { id = b.id, data = b.d, count = n, native = Presets.nativeByTpl[tplOf(b.id) or ""] }
+                bags[#bags + 1] = { id = bagInfo.id, data = bagInfo.d, count = count, native = Presets.nativeByTpl[templateOf(bagInfo.id) or ""] }
             end
             chars[#chars + 1] = {
-                id = c,
-                name = Classify.name(c),
-                mine = Osi.GetReservedUserID(c) == user,
+                id = charGuid,
+                name = Classify.name(charGuid),
+                mine = Osi.GetReservedUserID(charGuid) == userId,
                 bags = bags,
-                plain = c == want and plainBags(c) or nil,
-                kept = c == want and Sort.setting("keep_taken_out") and #keptItems(c) or nil,
+                plain = charGuid == wanted and plainBags(charGuid) or nil,
+                kept = charGuid == wanted and Sort.setting("keep_taken_out") and #keptItems(charGuid) or nil,
             }
         end
     end
     -- camp chests with smart bags in them show up as one more "character"
     local chests = {}
-    for chest, owner in pairs(Camp.chests()) do
-        if canEditChest(user, chest) then chests[#chests + 1] = chest end
+    for chestGuid, ownerId in pairs(Camp.chests()) do
+        if canEditChest(userId, chestGuid) then chests[#chests + 1] = chestGuid end
     end
     table.sort(chests)
-    for _, chest in ipairs(chests) do
+    for _, chestGuid in ipairs(chests) do
         local bags = {}
-        for _, b in ipairs(Sort.allBags(chest)) do
-            local n = 0
-            for _, g in ipairs(Sort.itemsIn(b.id)) do
-                if not Rules.is(g) then n = n + 1 end
+        for _, bagInfo in ipairs(Sort.allBags(chestGuid)) do
+            local count = 0
+            for _, itemGuid in ipairs(Sort.itemsIn(bagInfo.id)) do
+                if not Rules.is(itemGuid) then count = count + 1 end
             end
-            bags[#bags + 1] = { id = b.id, data = b.d, count = n, native = Presets.nativeByTpl[tplOf(b.id) or ""] }
+            bags[#bags + 1] = { id = bagInfo.id, data = bagInfo.d, count = count, native = Presets.nativeByTpl[templateOf(bagInfo.id) or ""] }
         end
         if #bags > 0 then
-            local owner = Camp.chests()[chest]
-            local name = LU(user, "Camp chest")
-            if owner ~= user then
-                local c = Camp.charOf(owner)
-                name = c and LU(user, "Camp chest of %s", Classify.name(c)) or name
+            local ownerId = Camp.chests()[chestGuid]
+            local chestName = LU(userId, "Camp chest")
+            if ownerId ~= userId then
+                local ownerChar = Camp.charOf(ownerId)
+                chestName = ownerChar and LU(userId, "Camp chest of %s", Classify.name(ownerChar)) or chestName
             end
-            chars[#chars + 1] = { id = chest, name = name, mine = owner == user, camp = true, bags = bags }
+            chars[#chars + 1] = { id = chestGuid, name = chestName, mine = ownerId == userId, camp = true, bags = bags }
         end
     end
     local settings = {}
-    for k in pairs(Sort.defaults) do settings[k] = Sort.setting(k) end
+    for settingKey in pairs(Sort.defaults) do settings[settingKey] = Sort.setting(settingKey) end
     return {
         chars = chars,
         mine = Sort.mine,
-        current = uid(Osi.GetCurrentCharacter(user)),
+        current = uid(Osi.GetCurrentCharacter(userId)),
         cap = Sort.cap(),
         mcm = MCM ~= nil,
-        host = isHost(user),
+        host = isHost(userId),
         settings = settings,
     }
 end)
 
-handle(Net.Save, function(data, user)
-    local bag, char = bagFor(user, data.bag)
-    if not bag then return { error = char } end
-    local d = Presets.clean(data.data)
-    if not d then return { error = LU(user, "bad bag data") } end
-    local old = Sort.bagData(bag)
-    d.n = old and old.n or d.n
-    setBag(bag, d)
-    if d.wares ~= (old and old.wares == true) then Rules.wareBag(bag, d.wares) end
-    return { ok = true, data = d }
+onRequest(Net.Save, function(request, userId)
+    local bagGuid, charGuid = bagFor(userId, request.bag)
+    if not bagGuid then return { error = charGuid } end
+    local newData = Presets.clean(request.data)
+    if not newData then return { error = LU(userId, "bad bag data") } end
+    local oldData = Sort.bagData(bagGuid)
+    newData.n = oldData and oldData.n or newData.n
+    setBag(bagGuid, newData)
+    if newData.wares ~= (oldData and oldData.wares == true) then Rules.wareBag(bagGuid, newData.wares) end
+    return { ok = true, data = newData }
 end)
 
-handle(Net.Preview, function(data, user)
-    local bag, char = bagFor(user, data.bag)
-    if not bag then return { error = char } end
-    local d = Presets.clean(data.data)
-    if not d then return { error = LU(user, "bad bag data") } end
-    local old = Sort.bagData(bag)
-    d.n = old and old.n or 0
-    local items, rest = Sort.preview(char, bag, d)
+onRequest(Net.Preview, function(request, userId)
+    local bagGuid, charGuid = bagFor(userId, request.bag)
+    if not bagGuid then return { error = charGuid } end
+    local draft = Presets.clean(request.data)
+    if not draft then return { error = LU(userId, "bad bag data") } end
+    local oldData = Sort.bagData(bagGuid)
+    draft.n = oldData and oldData.n or 0
+    local items, rest = Sort.preview(charGuid, bagGuid, draft)
     return { items = items, rest = rest }
 end)
 
-local function sortChar(c)
+local function sortChar(charGuid)
     local bags = {}
-    for _, b in ipairs(Sort.allBags(c)) do bags[#bags + 1] = b.id end
-    Rules.check(bags, { c })
+    for _, bagInfo in ipairs(Sort.allBags(charGuid)) do bags[#bags + 1] = bagInfo.id end
+    Rules.check(bags, { charGuid })
     -- lent wares are loose right now and have to stay that way until the trade is over
-    if Sort.trading[c] then return 0 end
-    return Sort.now(c)
+    if Sort.trading[charGuid] then return 0 end
+    return Sort.now(charGuid)
 end
 
-handle(Net.Sort, function(data, user)
-    if not Sort.setting("enabled") then return { error = LU(user, "Smart Bags is switched off in the settings") } end
-    local n = 0
-    if data.all then
-        for c in pairs(Sort.party) do
-            if Osi.GetReservedUserID(c) == user then n = n + sortChar(c) end
+onRequest(Net.Sort, function(request, userId)
+    if not Sort.setting("enabled") then return { error = LU(userId, "Smart Bags is switched off in the settings") } end
+    local count = 0
+    if request.all then
+        for member in pairs(Sort.party) do
+            if Osi.GetReservedUserID(member) == userId then count = count + sortChar(member) end
         end
     else
-        local c = uid(data.char) or uid(Osi.GetCurrentCharacter(user))
-        if canEditChest(user, c) then
+        local charGuid = uid(request.char) or uid(Osi.GetCurrentCharacter(userId))
+        if canEditChest(userId, charGuid) then
             -- whatever's lying loose in the chest goes through its bags, like anything sent to camp
             local loose = 0
-            for _, g in ipairs(Sort.itemsIn(c)) do
-                if uid(Osi.GetDirectInventoryOwner(g)) == c and not Sort.known[g] then loose = loose + 1 end
+            for _, itemGuid in ipairs(Sort.itemsIn(charGuid)) do
+                if uid(Osi.GetDirectInventoryOwner(itemGuid)) == charGuid and not Sort.known[itemGuid] then loose = loose + 1 end
             end
-            Camp.all(c, true)
+            Camp.all(charGuid, true)
             return { count = loose }
         end
-        if not canEdit(user, c) then return { error = LU(user, "not your character") } end
-        n = sortChar(c)
+        if not canEdit(userId, charGuid) then return { error = LU(userId, "not your character") } end
+        count = sortChar(charGuid)
     end
-    return { count = n }
+    return { count = count }
 end)
 
-handle(Net.New, function(data, user)
-    local c = uid(data.char) or uid(Osi.GetCurrentCharacter(user))
-    if not canEdit(user, c) then return { error = LU(user, "not your character") } end
-    if bagCount(c) >= Sort.cap() then
-        return { error = LU(user, "%s already carries %d smart bags, that's the limit", Classify.name(c), Sort.cap()) }
+onRequest(Net.New, function(request, userId)
+    local charGuid = uid(request.char) or uid(Osi.GetCurrentCharacter(userId))
+    if not canEdit(userId, charGuid) then return { error = LU(userId, "not your character") } end
+    if bagCount(charGuid) >= Sort.cap() then
+        return { error = LU(userId, "%s already carries %d smart bags, that's the limit", Classify.name(charGuid), Sort.cap()) }
     end
-    local name = type(data.name) == "string" and data.name:sub(1, 64) or nil
-    if not name and Presets.byId[data.preset] then name = LU(user, Presets.byId[data.preset].name) end
-    local bag = newBag(c, data.style, data.preset, name, data.native == true)
-    if not bag then return { error = LU(user, "couldn't spawn the bag") } end
-    return { bag = bag }
+    local bagName = type(request.name) == "string" and request.name:sub(1, 64) or nil
+    if not bagName and Presets.byId[request.preset] then bagName = LU(userId, Presets.byId[request.preset].name) end
+    local bagGuid = newBag(charGuid, request.style, request.preset, bagName, request.native == true)
+    if not bagGuid then return { error = LU(userId, "couldn't spawn the bag") } end
+    return { bag = bagGuid }
 end)
 
 -- the game's own pickup filter comes with the template, so switching it means a new bag
 -- that gets the old one's setup and everything inside
-local function swapBag(old, new, d, holder)
-    local nd, ne = Sort.bagData(new)
-    if not nd then return end
-    nd.n, nd.on = d.n, d.on
-    ne.Vars.SmartBags_Bag = nd
-    local function empty()
-        for _, it in ipairs(Sort.itemsIn(old)) do
-            local e = Ext.Entity.Get(it)
-            if Rules.is(it) then
-                Rules.zap(it)
-            elseif e then
-                Sort.ejected[it] = true
-                Ext.Timer.WaitFor(1500, function() Sort.ejected[it] = nil end)
+local function swapBag(oldGuid, newGuid, bagData, holder)
+    local newData, newEntity = Sort.bagData(newGuid)
+    if not newData then return end
+    newData.n, newData.on = bagData.n, bagData.on
+    newEntity.Vars.SmartBags_Bag = newData
+    local function emptyOld()
+        for _, itemGuid in ipairs(Sort.itemsIn(oldGuid)) do
+            local itemEntity = Ext.Entity.Get(itemGuid)
+            if Rules.is(itemGuid) then
+                Rules.zap(itemGuid)
+            elseif itemEntity then
+                Sort.ejected[itemGuid] = true
+                Ext.Timer.WaitFor(1500, function() Sort.ejected[itemGuid] = nil end)
                 -- the move drops the player's own wares mark, AddedTo puts it back
-                if e.ServerItem and e.ServerItem.DontAddToHotbar and not e.Vars.SmartBags_Ware then e.Vars.SmartBags_Marked = true end
+                if itemEntity.ServerItem and itemEntity.ServerItem.DontAddToHotbar and not itemEntity.Vars.SmartBags_Ware then itemEntity.Vars.SmartBags_Marked = true end
                 -- a pouch can't hold the rest, that goes loose
-                local to = Sort.fits({ id = new }, { item = it }) and new or Sort.carrier(new) or holder
-                Osi.ToInventory(it, to, Osi.GetStackAmount(it) or 1, 0, 0)
+                local targetGuid = Sort.fits({ id = newGuid }, { item = itemGuid }) and newGuid or Sort.carrier(newGuid) or holder
+                Osi.ToInventory(itemGuid, targetGuid, Osi.GetStackAmount(itemGuid) or 1, 0, 0)
             end
         end
     end
-    empty()
-    Ext.Entity.Get(old).Vars.SmartBags_Bag = nil
-    Sort.known[old] = nil
+    emptyOld()
+    Ext.Entity.Get(oldGuid).Vars.SmartBags_Bag = nil
+    Sort.known[oldGuid] = nil
     saveReg()
     Sort.dirty()
-    if holder ~= Sort.carrier(new) then Osi.ToInventory(new, holder, 1, 0, 0) end
+    if holder ~= Sort.carrier(newGuid) then Osi.ToInventory(newGuid, holder, 1, 0, 0) end
     -- now and then a stack doesn't move the first time
     local tries = 0
-    local function done()
-        if not Ext.Entity.Get(old) then return end
-        if #Sort.itemsIn(old) == 0 then return Osi.RequestDelete(old) end
+    local function retry()
+        if not Ext.Entity.Get(oldGuid) then return end
+        if #Sort.itemsIn(oldGuid) == 0 then return Osi.RequestDelete(oldGuid) end
         tries = tries + 1
         if tries > 3 then
-            local ok, plain = pcall(function()
-                return Ext.Loca.GetTranslatedString(Ext.Template.GetTemplate(tplOf(old)).DisplayName.Handle.Handle)
+            local ok, plainName = pcall(function()
+                return Ext.Loca.GetTranslatedString(Ext.Template.GetTemplate(templateOf(oldGuid)).DisplayName.Handle.Handle)
             end)
-            if ok and plain and plain ~= "" then Osi.SetStoryDisplayName(old, plain) end
+            if ok and plainName and plainName ~= "" then Osi.SetStoryDisplayName(oldGuid, plainName) end
             return
         end
-        empty()
-        Ext.Timer.WaitFor(1000, done)
+        emptyOld()
+        Ext.Timer.WaitFor(1000, retry)
     end
-    Ext.Timer.WaitFor(1000, done)
+    Ext.Timer.WaitFor(1000, retry)
 end
 
 -- copy a bag to someone else, or keep its setup as a preset
-handle(Net.Share, function(data, user)
-    if data.op == "unpreset" then
-        for i, p in ipairs(Sort.mine) do
-            if p.id == data.id then
+onRequest(Net.Share, function(request, userId)
+    if request.op == "unpreset" then
+        for i, preset in ipairs(Sort.mine) do
+            if preset.id == request.id then
                 table.remove(Sort.mine, i)
                 saveReg()
-                return { ok = true, text = LU(user, "Deleted the preset %s", p.name) }
+                return { ok = true, text = LU(userId, "Deleted the preset %s", preset.name) }
             end
         end
-        return { error = LU(user, "that preset is already gone") }
+        return { error = LU(userId, "that preset is already gone") }
     end
-    local bag, char = bagFor(user, data.bag)
-    if not bag then return { error = char } end
-    local d = Sort.bagData(bag)
-    if not d then return { error = LU(user, "not a smart bag") } end
+    local bagGuid, charGuid = bagFor(userId, request.bag)
+    if not bagGuid then return { error = charGuid } end
+    local bagData = Sort.bagData(bagGuid)
+    if not bagData then return { error = LU(userId, "not a smart bag") } end
 
-    if data.op == "copy" then
-        local to = uid(data.to)
-        if not canEdit(user, to) then return { error = LU(user, "not your character") } end
-        if bagCount(to) >= Sort.cap() then
-            return { error = LU(user, "%s already carries %d smart bags, that's the limit", Classify.name(to), Sort.cap()) }
+    if request.op == "copy" then
+        local targetGuid = uid(request.to)
+        if not canEdit(userId, targetGuid) then return { error = LU(userId, "not your character") } end
+        if bagCount(targetGuid) >= Sort.cap() then
+            return { error = LU(userId, "%s already carries %d smart bags, that's the limit", Classify.name(targetGuid), Sort.cap()) }
         end
-        if not newBag(to, nil, d, d.name, false, tplOf(bag)) then return { error = LU(user, "couldn't spawn the bag") } end
-        return { ok = true, text = LU(user, "Gave %s a copy of %s", Classify.name(to), d.name) }
+        if not newBag(targetGuid, nil, bagData, bagData.name, false, templateOf(bagGuid)) then return { error = LU(userId, "couldn't spawn the bag") } end
+        return { ok = true, text = LU(userId, "Gave %s a copy of %s", Classify.name(targetGuid), bagData.name) }
     end
 
-    if data.op == "native" then
-        if Osi.IsCharacter(char) ~= 1 then return { error = LU(user, "take the bag out of the camp chest first") } end
-        local kind = Presets.native[data.kind] and data.kind or nil
-        if Presets.nativeByTpl[tplOf(bag) or ""] == kind then return { ok = true, bag = bag } end
-        local tpl = kind and Presets.native[kind].tpl or Presets.styles[1].tpl
-        local holder = uid(Osi.GetDirectInventoryOwner(bag)) or char
-        local new = newBag(char, nil, d, d.name, false, tpl)
-        if not new then return { error = LU(user, "couldn't spawn the bag") } end
-        Ext.Timer.WaitFor(500, function() swapBag(bag, new, d, holder) end)
-        return { ok = true, bag = new }
+    if request.op == "native" then
+        if Osi.IsCharacter(charGuid) ~= 1 then return { error = LU(userId, "take the bag out of the camp chest first") } end
+        local kind = Presets.native[request.kind] and request.kind or nil
+        if Presets.nativeByTpl[templateOf(bagGuid) or ""] == kind then return { ok = true, bag = bagGuid } end
+        local templateId = kind and Presets.native[kind].tpl or Presets.styles[1].tpl
+        local holder = uid(Osi.GetDirectInventoryOwner(bagGuid)) or charGuid
+        local newGuid = newBag(charGuid, nil, bagData, bagData.name, false, templateId)
+        if not newGuid then return { error = LU(userId, "couldn't spawn the bag") } end
+        Ext.Timer.WaitFor(500, function() swapBag(bagGuid, newGuid, bagData, holder) end)
+        return { ok = true, bag = newGuid }
     end
 
-    if data.op == "preset" then
-        local name = type(data.name) == "string" and data.name:gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 64) or ""
-        if name == "" then name = d.name end
-        local p = Presets.clean(d)
-        p.name, p.n, p.on, p.id = name, nil, nil, "mine:" .. name
-        for i, old in ipairs(Sort.mine) do
-            if old.id == p.id then
-                Sort.mine[i] = p
+    if request.op == "preset" then
+        local presetName = type(request.name) == "string" and request.name:gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 64) or ""
+        if presetName == "" then presetName = bagData.name end
+        local preset = Presets.clean(bagData)
+        preset.name, preset.n, preset.on, preset.id = presetName, nil, nil, "mine:" .. presetName
+        for i, existing in ipairs(Sort.mine) do
+            if existing.id == preset.id then
+                Sort.mine[i] = preset
                 saveReg()
-                return { ok = true, text = LU(user, "Updated the preset %s", name) }
+                return { ok = true, text = LU(userId, "Updated the preset %s", presetName) }
             end
         end
-        if #Sort.mine >= MAX_MINE then return { error = LU(user, "that's %d saved presets already, delete one first", MAX_MINE) } end
-        table.insert(Sort.mine, p)
+        if #Sort.mine >= MAX_MINE then return { error = LU(userId, "that's %d saved presets already, delete one first", MAX_MINE) } end
+        table.insert(Sort.mine, preset)
         saveReg()
-        return { ok = true, text = LU(user, "Saved %s as a preset", name) }
+        return { ok = true, text = LU(userId, "Saved %s as a preset", presetName) }
     end
-    return { error = LU(user, "unknown request") }
+    return { error = LU(userId, "unknown request") }
 end)
 
-handle(Net.Smart, function(data, user)
-    local g = uid(data.bag)
-    if not g then return { error = LU(user, "no bag") } end
-    if data.on then
-        local c = Sort.carrier(g)
-        if not canEdit(user, c) then return { error = LU(user, "not your character") } end
-        if not canSmart(g, c) then return { error = LU(user, "that container can't be a smart bag") } end
-        if bagCount(c) >= Sort.cap() then return { error = LU(user, "Too many smart bags on that character") } end
+onRequest(Net.Smart, function(request, userId)
+    local pickedGuid = uid(request.bag)
+    if not pickedGuid then return { error = LU(userId, "no bag") } end
+    if request.on then
+        local carrier = Sort.carrier(pickedGuid)
+        if not canEdit(userId, carrier) then return { error = LU(userId, "not your character") } end
+        if not canSmart(pickedGuid, carrier) then return { error = LU(userId, "that container can't be a smart bag") } end
+        if bagCount(carrier) >= Sort.cap() then return { error = LU(userId, "Too many smart bags on that character") } end
         serial = serial + 1
-        local d = Presets.clean({ name = Classify.name(g), prio = 0, rules = {} })
-        d.n = serial
-        setBag(g, d)
-        Rules.check({ g }, {})
-        return { ok = true, bag = g }
+        local newData = Presets.clean({ name = Classify.name(pickedGuid), prio = 0, rules = {} })
+        newData.n = serial
+        setBag(pickedGuid, newData)
+        Rules.check({ pickedGuid }, {})
+        return { ok = true, bag = pickedGuid }
     end
-    local bag, char = bagFor(user, g)
-    if not bag then return { error = char } end
-    for _, it in ipairs(Sort.itemsIn(bag)) do
-        if Rules.is(it) then Rules.zap(it) end
+    local bagGuid, charGuid = bagFor(userId, pickedGuid)
+    if not bagGuid then return { error = charGuid } end
+    for _, itemGuid in ipairs(Sort.itemsIn(bagGuid)) do
+        if Rules.is(itemGuid) then Rules.zap(itemGuid) end
     end
-    Rules.wareBag(bag, false)
-    Ext.Entity.Get(bag).Vars.SmartBags_Bag = nil
+    Rules.wareBag(bagGuid, false)
+    Ext.Entity.Get(bagGuid).Vars.SmartBags_Bag = nil
     -- there's no call to clear a story name, so put the template's own name back
-    local ok, plain = pcall(function()
-        return Ext.Loca.GetTranslatedString(Ext.Template.GetTemplate(tplOf(bag)).DisplayName.Handle.Handle)
+    local ok, plainName = pcall(function()
+        return Ext.Loca.GetTranslatedString(Ext.Template.GetTemplate(templateOf(bagGuid)).DisplayName.Handle.Handle)
     end)
-    if ok and type(plain) == "string" and plain ~= "" then
-        Osi.SetStoryDisplayName(bag, plain)
-        local h = Ext.Entity.Get(bag).DisplayName.Name.Handle.Handle
-        if h:find("^ResStr_") then Net.Names:Broadcast({ [h] = plain }) end
+    if ok and type(plainName) == "string" and plainName ~= "" then
+        Osi.SetStoryDisplayName(bagGuid, plainName)
+        local handle = Ext.Entity.Get(bagGuid).DisplayName.Name.Handle.Handle
+        if handle:find("^ResStr_") then Net.Names:Broadcast({ [handle] = plainName }) end
     end
-    Sort.known[bag] = nil
+    Sort.known[bagGuid] = nil
     saveReg()
     Sort.dirty()
-    if not data.delete then return { ok = true } end
+    if not request.delete then return { ok = true } end
     -- everything comes out first, as if taken out by hand, or pickup sorting puts it straight back
-    for _, it in ipairs(Sort.itemsIn(bag)) do
-        local e = Ext.Entity.Get(it)
-        if e then
-            e.Vars.SmartBags_Kept = true
-            Osi.ToInventory(it, char, Osi.GetStackAmount(it) or 1, 0, 0)
+    for _, itemGuid in ipairs(Sort.itemsIn(bagGuid)) do
+        local itemEntity = Ext.Entity.Get(itemGuid)
+        if itemEntity then
+            itemEntity.Vars.SmartBags_Kept = true
+            Osi.ToInventory(itemGuid, charGuid, Osi.GetStackAmount(itemGuid) or 1, 0, 0)
         end
     end
     Ext.Timer.WaitFor(1000, function()
-        if not Ext.Entity.Get(bag) then return end
-        if #Sort.itemsIn(bag) > 0 then
-            if Osi.IsCharacter(char) == 1 then
-                Osi.ShowNotification(char, LC(char, "Couldn't empty that bag, it's a normal bag now instead"))
+        if not Ext.Entity.Get(bagGuid) then return end
+        if #Sort.itemsIn(bagGuid) > 0 then
+            if Osi.IsCharacter(charGuid) == 1 then
+                Osi.ShowNotification(charGuid, LC(charGuid, "Couldn't empty that bag, it's a normal bag now instead"))
             end
             return
         end
-        Osi.RequestDelete(bag)
+        Osi.RequestDelete(bagGuid)
     end)
     return { ok = true, deleted = true }
 end)
 
-handle(Net.Kept, function(data, user)
-    local c = uid(data.char) or uid(Osi.GetCurrentCharacter(user))
-    if not canEdit(user, c) then return { error = LU(user, "not your character") } end
-    local kept = keptItems(c)
-    if data.clear then
-        for _, e in ipairs(kept) do e.Vars.SmartBags_Kept = nil end
+onRequest(Net.Kept, function(request, userId)
+    local charGuid = uid(request.char) or uid(Osi.GetCurrentCharacter(userId))
+    if not canEdit(userId, charGuid) then return { error = LU(userId, "not your character") } end
+    local kept = keptItems(charGuid)
+    if request.clear then
+        for _, itemEntity in ipairs(kept) do itemEntity.Vars.SmartBags_Kept = nil end
         return { count = 0 }
     end
     return { count = #kept }
 end)
 
-handle(Net.Settings, function(data, user)
-    if not isHost(user) then return { error = LU(user, "only the host can change settings") } end
-    if MCM then return { error = LU(user, "MCM is loaded, change them there") } end
-    local s = {}
-    for k, def in pairs(Sort.defaults) do
-        local v = type(data.settings) == "table" and data.settings[k]
-        if type(def) == "boolean" and type(v) == "boolean" then
-            s[k] = v
-        elseif k == "bag_cap" and tonumber(v) then
-            s[k] = math.max(1, math.min(Presets.MAX_CAP, math.floor(tonumber(v))))
-        elseif k == "notify" and (v == "Off" or v == "Summary") then
-            s[k] = v
+onRequest(Net.Settings, function(request, userId)
+    if not isHost(userId) then return { error = LU(userId, "only the host can change settings") } end
+    if MCM then return { error = LU(userId, "MCM is loaded, change them there") } end
+    local settings = {}
+    for settingKey, default in pairs(Sort.defaults) do
+        local value = type(request.settings) == "table" and request.settings[settingKey]
+        if type(default) == "boolean" and type(value) == "boolean" then
+            settings[settingKey] = value
+        elseif settingKey == "bag_cap" and tonumber(value) then
+            settings[settingKey] = math.max(1, math.min(Presets.MAX_CAP, math.floor(tonumber(value))))
+        elseif settingKey == "notify" and (value == "Off" or value == "Summary") then
+            settings[settingKey] = value
         end
     end
-    Sort.settings = s
+    Sort.settings = settings
     saveReg()
     return { ok = true }
 end)
 
-local function summon(char)
-    if not Sort.setting("enabled") then return say(char, LC(char, "Smart Bags is switched off.")) end
-    local cap = Sort.cap()
-    if bagCount(char) >= cap then
+local function summonBag(charGuid)
+    if not Sort.setting("enabled") then return say(charGuid, LC(charGuid, "Smart Bags is switched off.")) end
+    local bagCap = Sort.cap()
+    if bagCount(charGuid) >= bagCap then
         -- a notification, not a message box: those block the game until someone clicks them away
-        say(char, LC(char, "%s already carries %d smart bags, that's the limit. Stop sorting into one in the Smart Bags window or leave one in camp.", Classify.name(char), cap))
+        say(charGuid, LC(charGuid, "%s already carries %d smart bags, that's the limit. Stop sorting into one in the Smart Bags window or leave one in camp.", Classify.name(charGuid), bagCap))
         return
     end
     local taken = {}
-    for _, b in ipairs(Sort.allBags(char)) do taken[b.d.name] = true end
-    local name, i = LC(char, "New Bag"), 1
-    while taken[name] do
+    for _, bagInfo in ipairs(Sort.allBags(charGuid)) do taken[bagInfo.d.name] = true end
+    local bagName, i = LC(charGuid, "New Bag"), 1
+    while taken[bagName] do
         i = i + 1
-        name = LC(char, "New Bag %d", i)
+        bagName = LC(charGuid, "New Bag %d", i)
     end
-    if newBag(char, "pouch", "empty", name) then
-        say(char, LC(char, "%s added. Use the Bag Rules inside it to set it up.", name))
+    if newBag(charGuid, "pouch", "empty", bagName) then
+        say(charGuid, LC(charGuid, "%s added. Use the Bag Rules inside it to set it up.", bagName))
     end
 end
 
@@ -630,40 +630,40 @@ end
 local function findBags()
     local found = false
     local function walk(holder, depth)
-        for _, g in ipairs(Sort.itemsIn(holder)) do
-            local e = Ext.Entity.Get(g)
-            if e and e.InventoryOwner then
-                if not Sort.known[g] and e.Vars.SmartBags_Bag then
-                    Sort.known[g] = true
+        for _, itemGuid in ipairs(Sort.itemsIn(holder)) do
+            local itemEntity = Ext.Entity.Get(itemGuid)
+            if itemEntity and itemEntity.InventoryOwner then
+                if not Sort.known[itemGuid] and itemEntity.Vars.SmartBags_Bag then
+                    Sort.known[itemGuid] = true
                     found = true
                 end
-                if depth < 3 then walk(g, depth + 1) end
+                if depth < 3 then walk(itemGuid, depth + 1) end
             end
         end
     end
-    for c in pairs(Sort.party) do walk(c, 1) end
-    for chest in pairs(Camp.chests()) do walk(chest, 1) end
+    for member in pairs(Sort.party) do walk(member, 1) end
+    for chestGuid in pairs(Camp.chests()) do walk(chestGuid, 1) end
     if found then saveReg() end
 end
 
 -- a junk bag nobody touched gets the better rules, a changed one is left alone
 local function upgradeJunk()
-    local new = Presets.byId.junk
-    for g in pairs(Sort.known) do
-        local d, e = Sort.bagData(g)
-        if d and e and Presets.oldJunk(d) then
-            d.rules, d.block = Presets.copy(new.rules), Presets.copy(new.block)
-            e.Vars.SmartBags_Bag = d
+    local junk = Presets.byId.junk
+    for bagGuid in pairs(Sort.known) do
+        local bagData, bagEntity = Sort.bagData(bagGuid)
+        if bagData and bagEntity and Presets.oldJunk(bagData) then
+            bagData.rules, bagData.block = Presets.copy(junk.rules), Presets.copy(junk.block)
+            bagEntity.Vars.SmartBags_Bag = bagData
             Sort.dirty()
-        elseif d and e and Presets.oldBlock(d) then
-            d.block = Presets.copy(new.block)
-            e.Vars.SmartBags_Bag = d
+        elseif bagData and bagEntity and Presets.oldBlock(bagData) then
+            bagData.block = Presets.copy(junk.block)
+            bagEntity.Vars.SmartBags_Bag = bagData
             Sort.dirty()
         end
     end
 end
 
-local function started(level)
+local function onStarted(level)
     -- a trade cut off by a reload never sends TradeEnds
     Sort.trading, Sort.held, Sort.queue, Sort.armed, Sort.tally = {}, {}, {}, {}, {}
     loadReg()
@@ -681,35 +681,35 @@ local function started(level)
         Ext.Utils.PrintWarning("[SmartBags] MCM loads after Smart Bags, so its Smart Bags settings won't apply. Move MCM above it.")
     end
     -- wares lent out for a trade that got cut off by the reload
-    for c in pairs(Sort.party) do Rules.giveBack(c) end
+    for member in pairs(Sort.party) do Rules.giveBack(member) end
     if level:find("^SYS_CC") then return end
     local chars = {}
-    for c in pairs(Sort.party) do
-        chars[#chars + 1] = c
-        grant(c)
-        giveStarter(c)
+    for member in pairs(Sort.party) do
+        chars[#chars + 1] = member
+        grantSpells(member)
+        giveStarter(member)
     end
     Rules.checkAll(chars)
     -- in case the game doesn't save the wares flag
-    for g in pairs(Sort.known) do
-        local d = Sort.bagData(g)
-        if d and d.wares then Rules.wareBag(g, true) end
+    for bagGuid in pairs(Sort.known) do
+        local bagData = Sort.bagData(bagGuid)
+        if bagData and bagData.wares then Rules.wareBag(bagGuid, true) end
     end
 end
 
-Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function(level, editor) started(level) end)
+Ext.Osiris.RegisterListener("LevelGameplayStarted", 2, "after", function(level, isEditor) onStarted(level) end)
 
 -- a Lua reset from the console wipes everything above, and no level start follows it
 Ext.Events.ResetCompleted:Subscribe(function()
     -- in the main menu there's no story to ask
-    local ok, host = pcall(Osi.GetHostCharacter)
-    if ok and host then started(Osi.GetRegion(host) or "") end
+    local ok, hostChar = pcall(Osi.GetHostCharacter)
+    if ok and hostChar then onStarted(Osi.GetRegion(hostChar) or "") end
 end)
 
 -- the chest DB is cleared on load and refilled one player at a time, in co-op that can be long
 -- after the load when a friend joins late, so drop what we know each time a chest comes in
 local chestCheck = false
-Ext.Osiris.RegisterListener("UserCampChestChanged", 2, "after", function(user, chest)
+Ext.Osiris.RegisterListener("UserCampChestChanged", 2, "after", function(userId, chestGuid)
     Camp.reset()
     if not loaded or chestCheck then return end
     chestCheck = true
@@ -720,182 +720,182 @@ Ext.Osiris.RegisterListener("UserCampChestChanged", 2, "after", function(user, c
     end)
 end)
 
-Ext.Osiris.RegisterListener("CharacterJoinedParty", 1, "after", function(char)
+Ext.Osiris.RegisterListener("CharacterJoinedParty", 1, "after", function(character)
     if not loaded then return end
     Camp.reset()
     refreshParty()
-    local c = uid(char)
-    if Sort.party[c] then grant(c) end
-    giveStarter(c)
+    local charGuid = uid(character)
+    if Sort.party[charGuid] then grantSpells(charGuid) end
+    giveStarter(charGuid)
 end)
 
-Ext.Osiris.RegisterListener("CharacterLeftParty", 1, "after", function(char)
+Ext.Osiris.RegisterListener("CharacterLeftParty", 1, "after", function(character)
     if loaded then refreshParty() end
 end)
 
 -- items that just left a smart bag, in case MovedFromTo doesn't fire for a drag out
 local justOut = {}
 
-Ext.Osiris.RegisterListener("AddedTo", 3, "after", function(obj, holder, addType)
-    obj, holder = uid(obj), uid(holder)
-    if not obj then return end
+Ext.Osiris.RegisterListener("AddedTo", 3, "after", function(itemGuid, holder, addType)
+    itemGuid, holder = uid(itemGuid), uid(holder)
+    if not itemGuid then return end
     -- a plain backpack with smart bags inside changed hands
-    if not Sort.known[obj] and Osi.IsContainer(obj) == 1 then Sort.dirty() end
-    local chest = holder and Camp.chests()[holder] ~= nil
-    if Sort.known[obj] then
+    if not Sort.known[itemGuid] and Osi.IsContainer(itemGuid) == 1 then Sort.dirty() end
+    local isChest = holder and Camp.chests()[holder] ~= nil
+    if Sort.known[itemGuid] then
         Sort.dirty()
-        if fixName(obj) then pushNames() end
-        if chest and Sort.setting("enabled") then Camp.all(holder) end
+        if fixName(itemGuid) then pushNames() end
+        if isChest and Sort.setting("enabled") then Camp.all(holder) end
         return
     end
-    local out = justOut[obj]
-    justOut[obj] = nil
-    if Rules.lending[obj] then
+    local wasOut = justOut[itemGuid]
+    justOut[itemGuid] = nil
+    if Rules.lending[itemGuid] then
         -- a sold one lands on the trader, that one keeps no flag
-        if Rules.relabel[obj] and (Sort.party[holder] or Sort.known[holder]) then Rules.mark(obj) end
+        if Rules.relabel[itemGuid] and (Sort.party[holder] or Sort.known[holder]) then Rules.mark(itemGuid) end
         return
     end
     if Sort.known[holder] then
-        local e = Ext.Entity.Get(obj)
-        if e and e.Vars.SmartBags_Marked then
-            e.Vars.SmartBags_Marked = nil
-            Rules.mark(obj)
+        local itemEntity = Ext.Entity.Get(itemGuid)
+        if itemEntity and itemEntity.Vars.SmartBags_Marked then
+            itemEntity.Vars.SmartBags_Marked = nil
+            Rules.mark(itemGuid)
         end
-        local d = Sort.bagData(holder)
-        if d and d.wares then Rules.ware(obj, true) end
+        local bagData = Sort.bagData(holder)
+        if bagData and bagData.wares then Rules.ware(itemGuid, true) end
         return
     end
-    if chest then
+    if isChest then
         -- taken out of a bag by hand and dropped in the chest, leave it be
-        if out then
-            local e = Ext.Entity.Get(obj)
-            if e then e.Vars.SmartBags_Kept = true end
+        if wasOut then
+            local itemEntity = Ext.Entity.Get(itemGuid)
+            if itemEntity then itemEntity.Vars.SmartBags_Kept = true end
         elseif Sort.setting("enabled") and Sort.setting("sort_on_pickup") then
-            Camp.add(holder, obj)
+            Camp.add(holder, itemGuid)
         end
         return
     end
     if not Sort.party[holder] then return end
-    if out then
-        local e = Ext.Entity.Get(obj)
-        if e then e.Vars.SmartBags_Kept = true end
+    if wasOut then
+        local itemEntity = Ext.Entity.Get(itemGuid)
+        if itemEntity then itemEntity.Vars.SmartBags_Kept = true end
         return
     end
     if not Sort.setting("enabled") or not Sort.setting("sort_on_pickup") then return end
     if Sort.trading[holder] then
         Sort.held[holder] = Sort.held[holder] or {}
-        Sort.held[holder][obj] = true
+        Sort.held[holder][itemGuid] = true
         return
     end
-    if #Sort.bagsOf(holder) > 0 then Sort.add(holder, obj) end
+    if #Sort.bagsOf(holder) > 0 then Sort.add(holder, itemGuid) end
 end)
 
-Ext.Osiris.RegisterListener("RemovedFrom", 2, "after", function(obj, holder)
-    obj, holder = uid(obj), uid(holder)
-    if Sort.known[obj] then Sort.dirty() end
-    if Sort.known[holder] and not Rules.lending[obj] and not Rules.is(obj) and not Sort.ejected[obj] then
-        justOut[obj] = true
+Ext.Osiris.RegisterListener("RemovedFrom", 2, "after", function(itemGuid, holder)
+    itemGuid, holder = uid(itemGuid), uid(holder)
+    if Sort.known[itemGuid] then Sort.dirty() end
+    if Sort.known[holder] and not Rules.lending[itemGuid] and not Rules.is(itemGuid) and not Sort.ejected[itemGuid] then
+        justOut[itemGuid] = true
         -- if it went off to a trader or the floor, buying it back later shouldn't count
-        Ext.Timer.WaitFor(1000, function() justOut[obj] = nil end)
-        Ext.Timer.WaitFor(100, function() Rules.sync(obj) end)
+        Ext.Timer.WaitFor(1000, function() justOut[itemGuid] = nil end)
+        Ext.Timer.WaitFor(100, function() Rules.sync(itemGuid) end)
     end
 end)
 
-Ext.Osiris.RegisterListener("TemplateAddedTo", 4, "after", function(tpl, obj, holder, addType)
-    if uid(tpl) == Presets.RULES then Rules.arrived(uid(obj), uid(holder)) end
+Ext.Osiris.RegisterListener("TemplateAddedTo", 4, "after", function(template, itemGuid, holder, addType)
+    if uid(template) == Presets.RULES then Rules.arrived(uid(itemGuid), uid(holder)) end
 end)
 
-Ext.Osiris.RegisterListener("TemplateRemovedFrom", 3, "after", function(tpl, obj, holder)
-    if uid(tpl) == Presets.RULES then Rules.left(uid(obj), uid(holder)) end
+Ext.Osiris.RegisterListener("TemplateRemovedFrom", 3, "after", function(template, itemGuid, holder)
+    if uid(template) == Presets.RULES then Rules.left(uid(itemGuid), uid(holder)) end
 end)
 
-Ext.Osiris.RegisterListener("MovedFromTo", 4, "after", function(obj, from, to, isTrade)
-    obj, from, to = uid(obj), uid(from), uid(to)
-    if Rules.lending[obj] or not (Sort.known[from] or Sort.known[to]) then return end
-    local e = obj and Ext.Entity.Get(obj)
-    if not e then return end
-    if Sort.known[from] and Sort.party[to] and not Sort.ejected[obj] then
+Ext.Osiris.RegisterListener("MovedFromTo", 4, "after", function(itemGuid, source, target, isTrade)
+    itemGuid, source, target = uid(itemGuid), uid(source), uid(target)
+    if Rules.lending[itemGuid] or not (Sort.known[source] or Sort.known[target]) then return end
+    local itemEntity = itemGuid and Ext.Entity.Get(itemGuid)
+    if not itemEntity then return end
+    if Sort.known[source] and Sort.party[target] and not Sort.ejected[itemGuid] then
         -- taken out of a smart bag by hand, leave it loose from now on
-        e.Vars.SmartBags_Kept = true
-    elseif Sort.known[to] and e.Vars.SmartBags_Kept then
-        e.Vars.SmartBags_Kept = nil
+        itemEntity.Vars.SmartBags_Kept = true
+    elseif Sort.known[target] and itemEntity.Vars.SmartBags_Kept then
+        itemEntity.Vars.SmartBags_Kept = nil
     end
 end)
 
-Ext.Osiris.RegisterListener("RequestTrade", 4, "after", function(char, trader, mode, filter)
-    local c = uid(char)
-    if Sort.party[c] then
-        Sort.trading[c] = true
-        Rules.lend(c)
+Ext.Osiris.RegisterListener("RequestTrade", 4, "after", function(character, trader, tradeMode, itemFilter)
+    local charGuid = uid(character)
+    if Sort.party[charGuid] then
+        Sort.trading[charGuid] = true
+        Rules.lend(charGuid)
     end
 end)
 
-Ext.Osiris.RegisterListener("TradeEnds", 2, "after", function(char, trader)
-    local c = uid(char)
-    Sort.trading[c] = nil
-    Rules.giveBack(c)
-    local held = Sort.held[c]
-    Sort.held[c] = nil
-    if held and Sort.party[c] then
-        for item in pairs(held) do Sort.add(c, item) end
+Ext.Osiris.RegisterListener("TradeEnds", 2, "after", function(character, trader)
+    local charGuid = uid(character)
+    Sort.trading[charGuid] = nil
+    Rules.giveBack(charGuid)
+    local held = Sort.held[charGuid]
+    Sort.held[charGuid] = nil
+    if held and Sort.party[charGuid] then
+        for itemGuid in pairs(held) do Sort.add(charGuid, itemGuid) end
     end
 end)
 
 -- the cast doesn't say which Bag Rules item it came from, UseStarted does
 local usedRules = {}
 
-Ext.Osiris.RegisterListener("UseStarted", 2, "after", function(char, item)
-    local g, c = uid(item), uid(char)
-    if Sort.known[g] then
-        local user = Osi.GetReservedUserID(c)
-        if user then Net.Opened:SendToClient({ bag = g, char = c }, user) end
-    elseif Rules.is(g) then
-        usedRules[c] = true
-        Ext.Timer.WaitFor(3000, function() usedRules[c] = nil end)
-        local e = Ext.Entity.Get(g)
-        local home = e and e.Vars.SmartBags_Home
-        local user = Osi.GetReservedUserID(c)
-        if user then
-            Net.Opened:SendToClient({ char = Sort.carrier(home or g) or Camp.chestOf(home or g) or c, bag = home, open = true }, user)
+Ext.Osiris.RegisterListener("UseStarted", 2, "after", function(character, usedItem)
+    local itemGuid, charGuid = uid(usedItem), uid(character)
+    if Sort.known[itemGuid] then
+        local userId = Osi.GetReservedUserID(charGuid)
+        if userId then Net.Opened:SendToClient({ bag = itemGuid, char = charGuid }, userId) end
+    elseif Rules.is(itemGuid) then
+        usedRules[charGuid] = true
+        Ext.Timer.WaitFor(3000, function() usedRules[charGuid] = nil end)
+        local itemEntity = Ext.Entity.Get(itemGuid)
+        local homeGuid = itemEntity and itemEntity.Vars.SmartBags_Home
+        local userId = Osi.GetReservedUserID(charGuid)
+        if userId then
+            Net.Opened:SendToClient({ char = Sort.carrier(homeGuid or itemGuid) or Camp.chestOf(homeGuid or itemGuid) or charGuid, bag = homeGuid, open = true }, userId)
         end
     end
 end)
 
-Ext.Osiris.RegisterListener("CastedSpell", 5, "after", function(caster, spell, spellType, element, action)
-    if spell ~= SPELLS.sort and spell ~= SPELLS.summon and spell ~= SPELLS.rules then return end
-    local c = uid(caster)
-    if not loaded or not Sort.party[c] then return end
-    if spell == SPELLS.sort then
+Ext.Osiris.RegisterListener("CastedSpell", 5, "after", function(caster, spellName, spellType, element, action)
+    if spellName ~= SPELLS.sort and spellName ~= SPELLS.summon and spellName ~= SPELLS.rules then return end
+    local charGuid = uid(caster)
+    if not loaded or not Sort.party[charGuid] then return end
+    if spellName == SPELLS.sort then
         if not Sort.setting("enabled") then
-            say(c, LC(c, "Smart Bags is switched off."))
-        elseif sortChar(c) == 0 then
-            local why = LC(c, "Nothing loose to sort.")
-            if Sort.trading[c] then
-                why = LC(c, "Sorting waits until you're done trading.")
-            elseif #Sort.allBags(c) == 0 then
-                why = LC(c, "No smart bags yet. Cast Summon Bag to make one.")
-            elseif #Sort.bagsOf(c) == 0 then
-                why = LC(c, "None of your bags have rules yet. Use the Bag Rules inside one.")
+            say(charGuid, LC(charGuid, "Smart Bags is switched off."))
+        elseif sortChar(charGuid) == 0 then
+            local reason = LC(charGuid, "Nothing loose to sort.")
+            if Sort.trading[charGuid] then
+                reason = LC(charGuid, "Sorting waits until you're done trading.")
+            elseif #Sort.allBags(charGuid) == 0 then
+                reason = LC(charGuid, "No smart bags yet. Cast Summon Bag to make one.")
+            elseif #Sort.bagsOf(charGuid) == 0 then
+                reason = LC(charGuid, "None of your bags have rules yet. Use the Bag Rules inside one.")
             end
-            say(c, why)
+            say(charGuid, reason)
         end
-        open(c, nil, true)
-    elseif spell == SPELLS.summon then
-        summon(c)
-    elseif not usedRules[c] then
-        open(c, nil, true)
+        openWindow(charGuid, nil, true)
+    elseif spellName == SPELLS.summon then
+        summonBag(charGuid)
+    elseif not usedRules[charGuid] then
+        openWindow(charGuid, nil, true)
     end
 end)
 
 Ext.Osiris.RegisterListener("Died", 1, "after", function(boss)
     if not compat then return end
     if #(Osi.DB_ModpackCompat_MinibossLoot:Get(boss, nil) or {}) == 0 then return end
-    local g = uid(boss)
+    local bossGuid = uid(boss)
     -- the patch rolls the drop on Died too, give it a moment
     Ext.Timer.WaitFor(1000, function()
-        for _, item in ipairs(Sort.itemsIn(g)) do
-            local e = Ext.Entity.Get(item)
-            if e then e.Vars.SmartBags_Boss = true end
+        for _, itemGuid in ipairs(Sort.itemsIn(bossGuid)) do
+            local itemEntity = Ext.Entity.Get(itemGuid)
+            if itemEntity then itemEntity.Vars.SmartBags_Boss = true end
         end
     end)
 end)

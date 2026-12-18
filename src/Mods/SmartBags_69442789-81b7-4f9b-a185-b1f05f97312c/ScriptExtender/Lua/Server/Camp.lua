@@ -7,23 +7,23 @@ Camp = { queue = {}, armed = {}, known = nil }
 -- fills it again a moment later, so an empty answer isn't kept or the chests never show
 function Camp.chests()
     if Camp.known then return Camp.known end
-    local out = {}
-    for _, r in ipairs(Osi.DB_Camp_UserCampChest:Get(nil, nil) or {}) do
-        local g = uid(r[2])
-        if g then out[g] = r[1] end
+    local chestUsers = {}
+    for _, dbRow in ipairs(Osi.DB_Camp_UserCampChest:Get(nil, nil) or {}) do
+        local chestGuid = uid(dbRow[2])
+        if chestGuid then chestUsers[chestGuid] = dbRow[1] end
     end
     -- the chest knows its player too, and has it before the DB does. Unused chests have a
     -- negative id
-    if not next(out) then
-        for _, e in ipairs(Ext.Entity.GetAllEntitiesWithComponent("CampChest") or {}) do
-            local user = e.CampChest.UserID
-            if user and user > 0 and e.Uuid then out[e.Uuid.EntityUuid] = user end
+    if not next(chestUsers) then
+        for _, chestEntity in ipairs(Ext.Entity.GetAllEntitiesWithComponent("CampChest") or {}) do
+            local userId = chestEntity.CampChest.UserID
+            if userId and userId > 0 and chestEntity.Uuid then chestUsers[chestEntity.Uuid.EntityUuid] = userId end
         end
         -- not kept, the DB has the final word once it's filled
-        return out
+        return chestUsers
     end
-    if next(out) then Camp.known = out end
-    return out
+    if next(chestUsers) then Camp.known = chestUsers end
+    return chestUsers
 end
 
 function Camp.reset()
@@ -31,57 +31,57 @@ function Camp.reset()
 end
 
 -- the chest a bag is in, also through a backpack or two
-local function chestOf(g, chests)
+local function chestOf(bagGuid, chests)
     chests = chests or Camp.chests()
-    local cur = g
+    local current = bagGuid
     for _ = 1, 4 do
-        local up = uid(Osi.GetDirectInventoryOwner(cur))
-        if not up or Osi.IsCharacter(up) == 1 then return nil end
-        if chests[up] then return up end
-        cur = up
+        local parent = uid(Osi.GetDirectInventoryOwner(current))
+        if not parent or Osi.IsCharacter(parent) == 1 then return nil end
+        if chests[parent] then return parent end
+        current = parent
     end
 end
 
 Camp.chestOf = chestOf
 
-local function bagsIn(chest, chests)
-    local list = {}
-    for g in pairs(Sort.known) do
-        local d = Sort.bagData(g)
-        if d and d.on and (#d.rules > 0 or next(d.take or {})) and chestOf(g, chests) == chest then
-            list[#list + 1] = { id = g, d = d }
+local function bagsIn(chestGuid, chests)
+    local bagList = {}
+    for bagGuid in pairs(Sort.known) do
+        local bagData = Sort.bagData(bagGuid)
+        if bagData and bagData.on and (#bagData.rules > 0 or next(bagData.take or {})) and chestOf(bagGuid, chests) == chestGuid then
+            bagList[#bagList + 1] = { id = bagGuid, d = bagData }
         end
     end
-    table.sort(list, function(a, b) return (a.d.n or 0) < (b.d.n or 0) end)
-    return list
+    table.sort(bagList, function(first, second) return (first.d.n or 0) < (second.d.n or 0) end)
+    return bagList
 end
 
 -- someone in the party that player controls, for the notification
-local function charOf(user)
-    for c in pairs(Sort.party) do
-        if Osi.GetReservedUserID(c) == user then return c end
+local function charOf(userId)
+    for member in pairs(Sort.party) do
+        if Osi.GetReservedUserID(member) == userId then return member end
     end
 end
 
 Camp.charOf = charOf
 
-local function flush(chest)
-    local q = Camp.queue[chest]
-    Camp.queue[chest] = nil
-    if not q or not Sort.setting("enabled") then return end
+local function flush(chestGuid)
+    local queue = Camp.queue[chestGuid]
+    Camp.queue[chestGuid] = nil
+    if not queue or not Sort.setting("enabled") then return end
     local chests = Camp.chests()
-    local bags = bagsIn(chest, chests)
+    local bags = bagsIn(chestGuid, chests)
     if #bags == 0 then return end
 
-    local total, per = 0, {}
-    for item, how in pairs(q) do
+    local total, perBag = 0, {}
+    for itemGuid, how in pairs(queue) do
         local ok, err = pcall(function()
-            local c = Sort.context(item, chest, how == "force")
-            local bag = c and Sort.pick(c, bags)
-            if bag then
-                Osi.ToInventory(item, bag.id, Osi.GetStackAmount(item) or 1, 0, 0)
+            local context = Sort.context(itemGuid, chestGuid, how == "force")
+            local bagInfo = context and Sort.pick(context, bags)
+            if bagInfo then
+                Osi.ToInventory(itemGuid, bagInfo.id, Osi.GetStackAmount(itemGuid) or 1, 0, 0)
                 total = total + 1
-                per[bag.d.name] = (per[bag.d.name] or 0) + 1
+                perBag[bagInfo.d.name] = (perBag[bagInfo.d.name] or 0) + 1
             end
         end)
         if not ok then Ext.Utils.PrintWarning("[SmartBags] " .. tostring(err)) end
@@ -89,36 +89,36 @@ local function flush(chest)
     if total == 0 then return end
 
     local parts = {}
-    for name, n in pairs(per) do parts[#parts + 1] = name .. " " .. n end
+    for bagName, moved in pairs(perBag) do parts[#parts + 1] = bagName .. " " .. moved end
     table.sort(parts)
-    local user = chests[chest]
-    local char = user and charOf(user)
-    if char then
-        local list = table.concat(parts, ", ")
-        local text = total == 1 and LU(user, "Camp chest: sorted %d item: %s", total, list)
-            or LU(user, "Camp chest: sorted %d items: %s", total, list)
-        Net.Toast:SendToClient({ char = char, text = text }, user)
-        if Sort.setting("notify") ~= "Off" and not Sort.muted[user] then Osi.ShowNotification(char, text) end
+    local userId = chests[chestGuid]
+    local charGuid = userId and charOf(userId)
+    if charGuid then
+        local summary = table.concat(parts, ", ")
+        local message = total == 1 and LU(userId, "Camp chest: sorted %d item: %s", total, summary)
+            or LU(userId, "Camp chest: sorted %d items: %s", total, summary)
+        Net.Toast:SendToClient({ char = charGuid, text = message }, userId)
+        if Sort.setting("notify") ~= "Off" and not Sort.muted[userId] then Osi.ShowNotification(charGuid, message) end
     end
 end
 
-function Camp.add(chest, item, force)
-    local q = Camp.queue[chest] or {}
-    q[item] = force and "force" or q[item] or true
-    Camp.queue[chest] = q
-    if Camp.armed[chest] then return end
-    Camp.armed[chest] = true
+function Camp.add(chestGuid, itemGuid, force)
+    local queue = Camp.queue[chestGuid] or {}
+    queue[itemGuid] = force and "force" or queue[itemGuid] or true
+    Camp.queue[chestGuid] = queue
+    if Camp.armed[chestGuid] then return end
+    Camp.armed[chestGuid] = true
     -- sending a whole stack of stuff to camp comes in as one batch
     Ext.Timer.WaitFor(400, function()
-        Camp.armed[chest] = nil
-        flush(chest)
+        Camp.armed[chestGuid] = nil
+        flush(chestGuid)
     end)
 end
 
 -- a smart bag just went into the chest, it gets first pick of what's lying around.
 -- force is Sort my bags now, that also takes what you took out by hand
-function Camp.all(chest, force)
-    for _, g in ipairs(Sort.itemsIn(chest)) do
-        if uid(Osi.GetDirectInventoryOwner(g)) == chest then Camp.add(chest, g, force) end
+function Camp.all(chestGuid, force)
+    for _, itemGuid in ipairs(Sort.itemsIn(chestGuid)) do
+        if uid(Osi.GetDirectInventoryOwner(itemGuid)) == chestGuid then Camp.add(chestGuid, itemGuid, force) end
     end
 end

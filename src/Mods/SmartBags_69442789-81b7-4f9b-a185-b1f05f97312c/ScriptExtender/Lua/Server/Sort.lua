@@ -28,166 +28,167 @@ Sort.defaults = {
 }
 
 function Sort.setting(id)
-    local v
-    if MCM then v = MCM.Get(id) end
-    if v == nil then v = Sort.settings[id] end
-    if v == nil then v = Sort.defaults[id] end
-    return v
+    local value
+    if MCM then value = MCM.Get(id) end
+    if value == nil then value = Sort.settings[id] end
+    if value == nil then value = Sort.defaults[id] end
+    return value
 end
 
 function Sort.cap()
     return math.max(1, math.min(Presets.MAX_CAP, tonumber(Sort.setting("bag_cap")) or Presets.CAP))
 end
 
-function Sort.bagData(g)
-    local e = g and Ext.Entity.Get(g)
-    return e and e.Vars.SmartBags_Bag, e
+function Sort.bagData(bagGuid)
+    local bagEntity = bagGuid and Ext.Entity.Get(bagGuid)
+    return bagEntity and bagEntity.Vars.SmartBags_Bag, bagEntity
 end
 
-function Sort.carrier(g)
-    local cur = g
+function Sort.carrier(itemGuid)
+    local current = itemGuid
     for _ = 1, 4 do
-        local up = uid(Osi.GetDirectInventoryOwner(cur))
-        if not up then return nil end
-        if Osi.IsCharacter(up) == 1 then return up end
-        cur = up
+        local parent = uid(Osi.GetDirectInventoryOwner(current))
+        if not parent then return nil end
+        if Osi.IsCharacter(parent) == 1 then return parent end
+        current = parent
     end
 end
 
-function Sort.itemsIn(g)
-    local out = {}
-    local e = Ext.Entity.Get(g)
-    local owner = e and e.InventoryOwner
-    if not owner then return out end
-    for _, inv in pairs(owner.Inventories) do
-        local items = inv.InventoryContainer and inv.InventoryContainer.Items
+function Sort.itemsIn(holder)
+    local result = {}
+    local entity = Ext.Entity.Get(holder)
+    local owner = entity and entity.InventoryOwner
+    if not owner then return result end
+    for _, inventory in pairs(owner.Inventories) do
+        local items = inventory.InventoryContainer and inventory.InventoryContainer.Items
         for _, slot in pairs(items or {}) do
-            local it = slot.Item
-            local id = it and it.Uuid and it.Uuid.EntityUuid
-            if id then out[#out + 1] = id end
+            local itemEntity = slot.Item
+            local guid = itemEntity and itemEntity.Uuid and itemEntity.Uuid.EntityUuid
+            if guid then result[#result + 1] = guid end
         end
     end
-    return out
+    return result
 end
 
-function Sort.loose(char)
-    local out = {}
-    for _, g in ipairs(Sort.itemsIn(char)) do
-        if uid(Osi.GetDirectInventoryOwner(g)) == char and Osi.IsEquipped(g) ~= 1 then out[#out + 1] = g end
+function Sort.loose(charGuid)
+    local result = {}
+    for _, itemGuid in ipairs(Sort.itemsIn(charGuid)) do
+        if uid(Osi.GetDirectInventoryOwner(itemGuid)) == charGuid and Osi.IsEquipped(itemGuid) ~= 1 then result[#result + 1] = itemGuid end
     end
-    return out
+    return result
 end
 
--- char can also be a camp chest
-function Sort.allBags(char)
-    local list = {}
-    local chest = Camp.chests()[char] ~= nil
-    for g in pairs(Sort.known) do
-        local d = Sort.bagData(g)
-        if d and (Sort.carrier(g) == char or chest and Camp.chestOf(g) == char) then list[#list + 1] = { id = g, d = d } end
+-- charGuid can also be a camp chest
+function Sort.allBags(charGuid)
+    local bagList = {}
+    local isChest = Camp.chests()[charGuid] ~= nil
+    for bagGuid in pairs(Sort.known) do
+        local bagData = Sort.bagData(bagGuid)
+        if bagData and (Sort.carrier(bagGuid) == charGuid or isChest and Camp.chestOf(bagGuid) == charGuid) then bagList[#bagList + 1] = { id = bagGuid, d = bagData } end
     end
-    table.sort(list, function(a, b) return (a.d.n or 0) < (b.d.n or 0) end)
-    return list
+    table.sort(bagList, function(first, second) return (first.d.n or 0) < (second.d.n or 0) end)
+    return bagList
 end
 
-local function bagsOf(char)
-    local list = bagCache[char]
-    if not list then
-        list = {}
-        for _, b in ipairs(Sort.allBags(char)) do
-            if b.d.on and (#b.d.rules > 0 or next(b.d.take or {})) then list[#list + 1] = b end
+local function bagsOf(charGuid)
+    local bagList = bagCache[charGuid]
+    if not bagList then
+        bagList = {}
+        for _, bagInfo in ipairs(Sort.allBags(charGuid)) do
+            if bagInfo.d.on and (#bagInfo.d.rules > 0 or next(bagInfo.d.take or {})) then bagList[#bagList + 1] = bagInfo end
         end
-        bagCache[char] = list
+        bagCache[charGuid] = bagList
     end
-    return list
+    return bagList
 end
 Sort.bagsOf = bagsOf
 
-local function inRange(r, v)
-    if v == nil then return false end
-    return (not r.min or v >= r.min) and (not r.max or v <= r.max)
+local function inRange(range, value)
+    if value == nil then return false end
+    return (not range.min or value >= range.min) and (not range.max or value <= range.max)
 end
 
 local function anyOf(want, have)
     if not have then return false end
-    for k in pairs(want) do
-        if have[k] then return true end
+    for key in pairs(want) do
+        if have[key] then return true end
     end
     return false
 end
 
-local function anyTag(item, names)
-    for name in pairs(names) do
-        local g = Classify.tagId(name)
-        if g and Osi.IsTagged(item, g) == 1 then return true end
+local function anyTag(itemGuid, tagNames)
+    for tagName in pairs(tagNames) do
+        local tagGuid = Classify.tagId(tagName)
+        if tagGuid and Osi.IsTagged(itemGuid, tagGuid) == 1 then return true end
     end
     return false
 end
 
--- ctx caches the per-item lookups so a bag with 12 rules doesn't redo them
-local function match(r, c)
-    local f = c.f
+-- context caches the per-item lookups so a bag with 12 rules doesn't redo them
+local function isMatch(rule, context)
+    local itemInfo = context.f
     -- story items go where a rule asks for quest items. Notes and keys also go to a bag that names
     -- their kind, the vanilla keychain takes story keys too and doors still open
-    if c.story and r.quest ~= "yes" and not ((f.type == "book" or f.type == "key") and r.type and r.type[f.type]) then return false end
-    if r.quest then
-        if c.quest == nil then c.quest = Classify.quest(c.item, f) end
-        if c.quest ~= (r.quest == "yes") then return false end
+    if context.story and rule.quest ~= "yes" and not ((itemInfo.type == "book" or itemInfo.type == "key") and rule.type and rule.type[itemInfo.type]) then return false end
+    if itemInfo.type == "container" and not rule.name then return false end
+    if rule.quest then
+        if context.quest == nil then context.quest = Classify.quest(context.item, itemInfo) end
+        if context.quest ~= (rule.quest == "yes") then return false end
     end
-    if r.type and not r.type.any and not r.type[f.type] then return false end
-    if r.wgroup and not (r.wgroup.any and f.type == "weapon" or anyOf(r.wgroup, f.wgroup)) then return false end
-    if r.simple and r.simple ~= f.simple then return false end
-    if r.slot and not r.slot[f.slot or ""] then return false end
-    if r.armor and not (r.armor.any and f.type == "armor" or r.armor[f.armor or ""]) then return false end
-    if r.rarity then
-        c.rarity = c.rarity or Classify.rarity(c.e, f)
-        if not r.rarity[c.rarity] then return false end
+    if rule.type and not rule.type.any and not rule.type[itemInfo.type] then return false end
+    if rule.wgroup and not (rule.wgroup.any and itemInfo.type == "weapon" or anyOf(rule.wgroup, itemInfo.wgroup)) then return false end
+    if rule.simple and rule.simple ~= itemInfo.simple then return false end
+    if rule.slot and not rule.slot[itemInfo.slot or ""] then return false end
+    if rule.armor and not (rule.armor.any and itemInfo.type == "armor" or rule.armor[itemInfo.armor or ""]) then return false end
+    if rule.rarity then
+        context.rarity = context.rarity or Classify.rarity(context.e, itemInfo)
+        if not rule.rarity[context.rarity] then return false end
     end
-    if r.level and not inRange(r.level, f.level) then return false end
-    if r.value then
-        c.value = c.value or Classify.value(c.e)
-        if not inRange(r.value, c.value) then return false end
+    if rule.level and not inRange(rule.level, itemInfo.level) then return false end
+    if rule.value then
+        context.value = context.value or Classify.value(context.e)
+        if not inRange(rule.value, context.value) then return false end
     end
-    if r.weight and not inRange(r.weight, f.weight or 0) then return false end
-    if r.name then
+    if rule.weight and not inRange(rule.weight, itemInfo.weight or 0) then return false end
+    if rule.name then
         -- names come out in the host's language, so the stats name (always English) counts too. Then
         -- the presets' English words and an English player's rules work whatever the host plays in
-        if not c.name then c.name = (Classify.name(c.item) .. " " .. (f.stats or "")):lower() end
-        if not c.name:find(r.name:lower(), 1, true) then return false end
+        if not context.name then context.name = (Classify.name(context.item) .. " " .. (itemInfo.stats or "")):lower() end
+        if not context.name:find(rule.name:lower(), 1, true) then return false end
     end
-    if r.wares then
+    if rule.wares then
         -- the flag a wares bag puts on its own items isn't the player's doing
-        local si = c.e.ServerItem
-        local marked = si and si.DontAddToHotbar == true and not c.e.Vars.SmartBags_Ware
-        if marked ~= (r.wares == "yes") then return false end
+        local serverItem = context.e.ServerItem
+        local marked = serverItem and serverItem.DontAddToHotbar == true and not context.e.Vars.SmartBags_Ware
+        if marked ~= (rule.wares == "yes") then return false end
     end
-    if r.tags and not anyTag(c.item, r.tags) then return false end
-    if r.notags and anyTag(c.item, r.notags) then return false end
+    if rule.tags and not anyTag(context.item, rule.tags) then return false end
+    if rule.notags and anyTag(context.item, rule.notags) then return false end
     return true
 end
 
 -- the window only shows Low / Normal / High, so bags on the same one go by the more exact rule
-local function tier(p)
-    p = p or 50
-    return p < 40 and 1 or p >= 60 and 3 or 2
+local function tierOf(prio)
+    prio = prio or 50
+    return prio < 40 and 1 or prio >= 60 and 3 or 2
 end
 
-local function size(r)
-    local n = 0
-    for _ in pairs(r) do n = n + 1 end
-    return n
+local function ruleSize(rule)
+    local count = 0
+    for _ in pairs(rule) do count = count + 1 end
+    return count
 end
 
-local function special(c)
-    if c.special == nil then
-        c.special = c.f.fade == true or c.e.Vars.SmartBags_Boss == true
+local function isSpecial(context)
+    if context.special == nil then
+        context.special = context.f.fade == true or context.e.Vars.SmartBags_Boss == true
     end
-    return c.special
+    return context.special
 end
 
-local function blocked(d, c)
-    for _, r in ipairs(d.block or {}) do
-        if match(r, c) then return true end
+local function isBlocked(data, context)
+    for _, rule in ipairs(data.block or {}) do
+        if isMatch(rule, context) then return true end
     end
     return false
 end
@@ -195,35 +196,35 @@ end
 -- "always put here" beats every rule, then "never takes", otherwise ties go to the more
 -- specific rule, then the older bag
 -- the game's own pouches refuse anything their filter doesn't let in, a move there just bounces
-local function fits(b, c)
-    if b.native == nil then b.native = Presets.nativeByTpl[uid(Osi.GetTemplate(b.id)) or ""] or false end
-    if not b.native then return true end
-    for _, name in ipairs(Presets.native[b.native].tags) do
-        local g = Classify.tagId(name)
-        if g and Osi.IsTagged(c.item, g) == 1 then return true end
+local function fits(bagInfo, context)
+    if bagInfo.native == nil then bagInfo.native = Presets.nativeByTpl[uid(Osi.GetTemplate(bagInfo.id)) or ""] or false end
+    if not bagInfo.native then return true end
+    for _, tagName in ipairs(Presets.native[bagInfo.native].tags) do
+        local tagGuid = Classify.tagId(tagName)
+        if tagGuid and Osi.IsTagged(context.item, tagGuid) == 1 then return true end
     end
     return false
 end
 Sort.fits = fits
 
-function Sort.pick(c, bags)
-    for _, b in ipairs(bags) do
-        if b.d.take and b.d.take[c.f.tpl] and fits(b, c) then return b end
+function Sort.pick(context, bags)
+    for _, bagInfo in ipairs(bags) do
+        if bagInfo.d.take and bagInfo.d.take[context.f.tpl] and fits(bagInfo, context) then return bagInfo end
     end
     local best, bestSize
-    for _, b in ipairs(bags) do
-        local d = b.d
+    for _, bagInfo in ipairs(bags) do
+        local bagData = bagInfo.d
         -- a bag that sells its stuff never gets story items, a junk bag's "common books" took quest notes
-        if not d.skip[c.f.tpl] and (d.special or not special(c)) and not blocked(d, c) and fits(b, c)
-            and not (c.story and d.wares) then
-            for _, r in ipairs(d.rules) do
-                if match(r, c) then
-                    local s = size(r)
-                    local t, bt = tier(d.prio), best and tier(best.d.prio)
-                    local better = not best or t > bt
-                        or (t == bt and (s > bestSize or (s == bestSize and (d.prio > best.d.prio
-                            or (d.prio == best.d.prio and (d.n or 0) < (best.d.n or 0))))))
-                    if better then best, bestSize = b, s end
+        if not bagData.skip[context.f.tpl] and (bagData.special or not isSpecial(context)) and not isBlocked(bagData, context) and fits(bagInfo, context)
+            and not (context.story and bagData.wares) then
+            for _, rule in ipairs(bagData.rules) do
+                if isMatch(rule, context) then
+                    local ruleCount = ruleSize(rule)
+                    local bagTier, bestTier = tierOf(bagData.prio), best and tierOf(best.d.prio)
+                    local better = not best or bagTier > bestTier
+                        or (bagTier == bestTier and (ruleCount > bestSize or (ruleCount == bestSize and (bagData.prio > best.d.prio
+                            or (bagData.prio == best.d.prio and (bagData.n or 0) < (best.d.n or 0))))))
+                    if better then best, bestSize = bagInfo, ruleCount end
                 end
             end
         end
@@ -240,103 +241,104 @@ local STORY_SKIP = {
     ["04838ed0-5989-4dc3-a9f8-f76402371a8f"] = true, -- Moonlantern with the pixie
 }
 
-function Sort.context(item, char, force, from)
-    if Sort.known[item] or Rules.lending[item] or Osi.IsItem(item) ~= 1 then return nil end
-    if uid(Osi.GetDirectInventoryOwner(item)) ~= (from or char) then return nil end
-    if Osi.IsEquipped(item) == 1 then return nil end
-    local f, e = Classify.get(item)
-    -- story items only go to bags that ask for quest items or their kind, see match. Gear is left
+function Sort.context(itemGuid, charGuid, force, from)
+    if Sort.known[itemGuid] or Rules.lending[itemGuid] or Osi.IsItem(itemGuid) ~= 1 then return nil end
+    if uid(Osi.GetDirectInventoryOwner(itemGuid)) ~= (from or charGuid) then return nil end
+    if Osi.IsEquipped(itemGuid) == 1 then return nil end
+    local itemInfo, itemEntity = Classify.get(itemGuid)
+    -- story items only go to bags that ask for quest items or their kind, see isMatch. Gear is left
     -- alone so it can still be equipped, and so is the artefact, it's used too often to bury
-    local story = Osi.IsStoryItem(item) == 1
-    if story and (not f or WEAR[f.type] or STORY_SKIP[f.tpl]) then return nil end
+    local isStory = Osi.IsStoryItem(itemGuid) == 1
+    if isStory and (not itemInfo or WEAR[itemInfo.type] or STORY_SKIP[itemInfo.tpl]) then return nil end
     -- gold in a bag may not count at traders or in dialogue checks
-    if not f or f.gold or f.tpl == Presets.RULES or f.type == "container" or Classify.holds(e) then return nil end
-    if e.Vars.SmartBags_Kept and not force and Sort.setting("keep_taken_out") then return nil end
-    if Osi.IsTagged(item, Classify.TRANSMOG) == 1 then return nil end
+    -- empty containers (crates people climb with) only go where a rule names them, see isMatch
+    if not itemInfo or itemInfo.gold or itemInfo.tpl == Presets.RULES or Classify.holds(itemEntity) then return nil end
+    if itemEntity.Vars.SmartBags_Kept and not force and Sort.setting("keep_taken_out") then return nil end
+    if Osi.IsTagged(itemGuid, Classify.TRANSMOG) == 1 then return nil end
     -- summoned and conjured stuff (pact weapons and the like) vanishes on its own and must never be sold
-    if e.IsSummon or e.SummonLifetime or Osi.IsTagged(item, "be460271-537a-4443-a9b5-6c6c6a005ab3") == 1 then return nil end
-    return { item = item, e = e, f = f, story = story }
+    if itemEntity.IsSummon or itemEntity.SummonLifetime or Osi.IsTagged(itemGuid, "be460271-537a-4443-a9b5-6c6c6a005ab3") == 1 then return nil end
+    return { item = itemGuid, e = itemEntity, f = itemInfo, story = isStory }
 end
 
-local function move(c, bag, char)
+local function moveItem(context, bagInfo, charGuid)
     -- the bag may be sitting in a plain backpack that got moved, dropped or sold
-    if Sort.carrier(bag.id) ~= char then
+    if Sort.carrier(bagInfo.id) ~= charGuid then
         Sort.dirty()
         return false
     end
-    if c.f.fade and Ext.Mod.IsModLoaded(FADE) then
+    if context.f.fade and Ext.Mod.IsModLoaded(FADE) then
         -- Fade only marks items as done when they leave a character, and that can land after our AddedTo
-        Osi.DB_FED_ItemAlreadyRandomized(c.item)
+        Osi.DB_FED_ItemAlreadyRandomized(context.item)
     end
-    c.e.Vars.SmartBags_Kept = nil
+    context.e.Vars.SmartBags_Kept = nil
     -- the game drops the wares mark on every move, the player's own goes back on when it lands
-    local si = c.e.ServerItem
-    if si and si.DontAddToHotbar and not c.e.Vars.SmartBags_Ware then c.e.Vars.SmartBags_Marked = true end
-    local amount = Osi.GetStackAmount(c.item)
-    Osi.ToInventory(c.item, bag.id, amount or 1, 0, 0)
+    local serverItem = context.e.ServerItem
+    if serverItem and serverItem.DontAddToHotbar and not context.e.Vars.SmartBags_Ware then context.e.Vars.SmartBags_Marked = true end
+    local amount = Osi.GetStackAmount(context.item)
+    Osi.ToInventory(context.item, bagInfo.id, amount or 1, 0, 0)
     return true
 end
 
-function Sort.userOf(char)
-    return Osi.GetReservedUserID(char)
+function Sort.userOf(charGuid)
+    return Osi.GetReservedUserID(charGuid)
 end
 
-local function report(char)
-    local t = Sort.tally[char]
-    Sort.tally[char] = nil
-    if not t then return end
-    local user = Sort.userOf(char)
-    if t.total == 0 then
+local function report(charGuid)
+    local tally = Sort.tally[charGuid]
+    Sort.tally[charGuid] = nil
+    if not tally then return end
+    local userId = Sort.userOf(charGuid)
+    if tally.total == 0 then
         -- only Sort Inventory says so, a pickup that stays loose is normal
-        if t.loud and user then
-            local text = LU(user, "Nothing to move, everything's already in the right bag.")
-            Net.Toast:SendToClient({ char = char, text = text }, user)
-            Osi.ShowNotification(char, text)
+        if tally.loud and userId then
+            local message = LU(userId, "Nothing to move, everything's already in the right bag.")
+            Net.Toast:SendToClient({ char = charGuid, text = message }, userId)
+            Osi.ShowNotification(charGuid, message)
         end
         return
     end
     local parts = {}
-    for name, n in pairs(t.bags) do parts[#parts + 1] = name .. " " .. n end
+    for bagName, moved in pairs(tally.bags) do parts[#parts + 1] = bagName .. " " .. moved end
     table.sort(parts)
-    local list = table.concat(parts, ", ")
-    local text = t.total == 1 and LU(user, "Sorted %d item: %s", t.total, list) or LU(user, "Sorted %d items: %s", t.total, list)
-    if user then
-        Net.Toast:SendToClient({ char = char, text = text }, user)
-        if Sort.setting("notify") ~= "Off" and not Sort.muted[user] then Osi.ShowNotification(char, text) end
+    local summary = table.concat(parts, ", ")
+    local message = tally.total == 1 and LU(userId, "Sorted %d item: %s", tally.total, summary) or LU(userId, "Sorted %d items: %s", tally.total, summary)
+    if userId then
+        Net.Toast:SendToClient({ char = charGuid, text = message }, userId)
+        if Sort.setting("notify") ~= "Off" and not Sort.muted[userId] then Osi.ShowNotification(charGuid, message) end
     end
 end
 
-local function flush(char)
-    local q = Sort.queue[char]
-    Sort.queue[char] = nil
-    if not q or not Sort.setting("enabled") then return end
+local function flush(charGuid)
+    local queue = Sort.queue[charGuid]
+    Sort.queue[charGuid] = nil
+    if not queue or not Sort.setting("enabled") then return end
 
-    local bags = bagsOf(char)
-    local t = Sort.tally[char] or { total = 0, bags = {} }
-    Sort.tally[char] = t
+    local bags = bagsOf(charGuid)
+    local tally = Sort.tally[charGuid] or { total = 0, bags = {} }
+    Sort.tally[charGuid] = tally
     local done, rest = 0, nil
-    for item, how in pairs(q) do
+    for itemGuid, how in pairs(queue) do
         if done >= BATCH then
             rest = rest or {}
-            rest[item] = how
+            rest[itemGuid] = how
         else
             done = done + 1
             -- some item fields are still unproven, one bad item shouldn't drop the batch
             local ok, err = pcall(function()
                 local from = how ~= true and how ~= "force" and how or nil
-                local c = #bags > 0 and Sort.context(item, char, how ~= true, from)
-                local bag = c and Sort.pick(c, bags)
-                if bag and bag.id ~= from and move(c, bag, char) then
-                    t.total = t.total + 1
-                    t.bags[bag.d.name] = (t.bags[bag.d.name] or 0) + 1
-                elseif c and from and not bag then
+                local context = #bags > 0 and Sort.context(itemGuid, charGuid, how ~= true, from)
+                local bagInfo = context and Sort.pick(context, bags)
+                if bagInfo and bagInfo.id ~= from and moveItem(context, bagInfo, charGuid) then
+                    tally.total = tally.total + 1
+                    tally.bags[bagInfo.d.name] = (tally.bags[bagInfo.d.name] or 0) + 1
+                elseif context and from and not bagInfo then
                     -- its bag doesn't take it anymore and no other bag does either. Not taken out by hand
-                    Sort.ejected[item] = true
-                    Ext.Timer.WaitFor(1500, function() Sort.ejected[item] = nil end)
-                    Osi.ToInventory(item, char, Osi.GetStackAmount(item) or 1, 0, 0)
-                    t.total = t.total + 1
-                    local back = LC(char, "back in your inventory")
-                    t.bags[back] = (t.bags[back] or 0) + 1
+                    Sort.ejected[itemGuid] = true
+                    Ext.Timer.WaitFor(1500, function() Sort.ejected[itemGuid] = nil end)
+                    Osi.ToInventory(itemGuid, charGuid, Osi.GetStackAmount(itemGuid) or 1, 0, 0)
+                    tally.total = tally.total + 1
+                    local back = LC(charGuid, "back in your inventory")
+                    tally.bags[back] = (tally.bags[back] or 0) + 1
                 end
             end)
             if not ok then Ext.Utils.PrintWarning("[SmartBags] " .. tostring(err)) end
@@ -344,91 +346,91 @@ local function flush(char)
     end
 
     if rest then
-        Sort.queue[char] = rest
-        Sort.arm(char, 50)
+        Sort.queue[charGuid] = rest
+        Sort.arm(charGuid, 50)
     else
-        report(char)
+        report(charGuid)
     end
 end
 
-function Sort.arm(char, ms)
-    if Sort.armed[char] then return end
-    Sort.armed[char] = true
-    Ext.Timer.WaitFor(ms or 400, function()
-        Sort.armed[char] = nil
-        flush(char)
+function Sort.arm(charGuid, delay)
+    if Sort.armed[charGuid] then return end
+    Sort.armed[charGuid] = true
+    Ext.Timer.WaitFor(delay or 400, function()
+        Sort.armed[charGuid] = nil
+        flush(charGuid)
     end)
 end
 
-function Sort.add(char, item)
-    local q = Sort.queue[char] or {}
-    q[item] = q[item] or true
-    Sort.queue[char] = q
-    Sort.arm(char)
+function Sort.add(charGuid, itemGuid)
+    local queue = Sort.queue[charGuid] or {}
+    queue[itemGuid] = queue[itemGuid] or true
+    Sort.queue[charGuid] = queue
+    Sort.arm(charGuid)
 end
 
-function Sort.now(char)
-    local n = 0
-    if #bagsOf(char) == 0 then return 0 end
-    local q = Sort.queue[char] or {}
-    Sort.queue[char] = q
-    for _, g in ipairs(Sort.loose(char)) do
-        q[g] = "force"
-        n = n + 1
+function Sort.now(charGuid)
+    local count = 0
+    if #bagsOf(charGuid) == 0 then return 0 end
+    local queue = Sort.queue[charGuid] or {}
+    Sort.queue[charGuid] = queue
+    for _, itemGuid in ipairs(Sort.loose(charGuid)) do
+        queue[itemGuid] = "force"
+        count = count + 1
     end
     -- stuff already in a sorting bag gets checked again: it moves if another bag wins it now,
     -- and comes back out if no bag takes it anymore. Bags that are off or have no rules are
     -- hand-packed, those stay as they are
-    for _, b in ipairs(bagsOf(char)) do
-        for _, g in ipairs(Sort.itemsIn(b.id)) do
-            if not q[g] then
-                q[g] = b.id
-                n = n + 1
+    for _, bagInfo in ipairs(bagsOf(charGuid)) do
+        for _, itemGuid in ipairs(Sort.itemsIn(bagInfo.id)) do
+            if not queue[itemGuid] then
+                queue[itemGuid] = bagInfo.id
+                count = count + 1
             end
         end
     end
-    if n > 0 then
-        Sort.tally[char] = Sort.tally[char] or { total = 0, bags = {} }
-        Sort.tally[char].loud = true
-        Sort.arm(char, 0)
+    if count > 0 then
+        Sort.tally[charGuid] = Sort.tally[charGuid] or { total = 0, bags = {} }
+        Sort.tally[charGuid].loud = true
+        Sort.arm(charGuid, 0)
     end
-    return n
+    return count
 end
 
 -- "other" is set when a higher bag would grab it first
-function Sort.preview(char, bagId, draft)
+function Sort.preview(charGuid, bagId, draft)
     local others = {}
-    for _, b in ipairs(bagsOf(char)) do
-        if b.id ~= bagId then others[#others + 1] = b end
+    for _, bagInfo in ipairs(bagsOf(charGuid)) do
+        if bagInfo.id ~= bagId then others[#others + 1] = bagInfo end
     end
-    local me = { id = bagId, d = draft }
-    local out, rest = {}, {}
+    local thisBag = { id = bagId, d = draft }
+    local items, rest = {}, {}
     -- loose stuff first, then what's in the other bags and would come over
-    local list = {}
-    for _, g in ipairs(Sort.loose(char)) do list[#list + 1] = { g } end
-    for _, b in ipairs(others) do
-        for _, g in ipairs(Sort.itemsIn(b.id)) do list[#list + 1] = { g, b.id } end
+    local candidates = {}
+    for _, itemGuid in ipairs(Sort.loose(charGuid)) do candidates[#candidates + 1] = { itemGuid } end
+    for _, bagInfo in ipairs(others) do
+        for _, itemGuid in ipairs(Sort.itemsIn(bagInfo.id)) do candidates[#candidates + 1] = { itemGuid, bagInfo.id } end
     end
-    for _, x in ipairs(list) do
-        if #out >= 60 then break end
-        local g = x[1]
-        local c = Sort.context(g, char, true, x[2])
-        local mine = c and Sort.pick(c, { me })
-        if x[2] and not mine then c = nil end
-        if c and not mine and #rest < 40 then
+    for _, entry in ipairs(candidates) do
+        if #items >= 60 then break end
+        local itemGuid = entry[1]
+        local context = Sort.context(itemGuid, charGuid, true, entry[2])
+        local picked = context and Sort.pick(context, { thisBag })
+        if entry[2] and not picked then context = nil end
+        if context and not picked and #rest < 40 then
             -- the rest of the loose items, for "always put here"
-            rest[#rest + 1] = { id = g, tpl = c.f.tpl, name = Classify.name(g), n = Osi.GetStackAmount(g) or 1 }
-        elseif mine then
-            local winner = Sort.pick(c, others)
-            local lost = winner and Sort.pick(c, { me, winner }) == winner
-            out[#out + 1] = {
-                id = g,
-                tpl = c.f.tpl,
-                name = Classify.name(g),
-                n = Osi.GetStackAmount(g) or 1,
+            rest[#rest + 1] = { id = itemGuid, tpl = context.f.tpl, name = Classify.name(itemGuid), n = Osi.GetStackAmount(itemGuid) or 1 }
+        elseif picked then
+            local winner = Sort.pick(context, others)
+            local lost = winner and Sort.pick(context, { thisBag, winner }) == winner
+            items[#items + 1] = {
+                id = itemGuid,
+                tpl = context.f.tpl,
+                name = Classify.name(itemGuid),
+                n = Osi.GetStackAmount(itemGuid) or 1,
                 other = lost and winner.d.name or nil,
             }
         end
     end
-    return out, rest
+    return items, rest
 end

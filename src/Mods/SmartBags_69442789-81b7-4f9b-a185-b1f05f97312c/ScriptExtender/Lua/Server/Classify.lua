@@ -28,176 +28,176 @@ local cache = {}
 local fadeOn
 
 -- stats attributes depend on the modifier list, reading a missing one throws
-local function get(stat, key)
-    local ok, v = pcall(function() return stat[key] end)
-    if ok then return v end
+local function readStat(stat, fieldName)
+    local ok, fieldValue = pcall(function() return stat[fieldName] end)
+    if ok then return fieldValue end
 end
 
-local function tagged(item, tag)
-    return Osi.IsTagged(item, tag) == 1
+local function hasTag(itemGuid, tagGuid)
+    return Osi.IsTagged(itemGuid, tagGuid) == 1
 end
 
-local function bases(statsId)
-    local set, name = {}, statsId
+local function statBases(statsId)
+    local set, statName = {}, statsId
     for _ = 1, 12 do
-        if not name or name == "" or set[name] then break end
-        set[name] = true
-        local s = Ext.Stats.Get(name)
-        name = s and s.Using
+        if not statName or statName == "" or set[statName] then break end
+        set[statName] = true
+        local statEntry = Ext.Stats.Get(statName)
+        statName = statEntry and statEntry.Using
     end
     return set
 end
 
 local function hasBase(set, ...)
-    for _, b in ipairs({ ... }) do
-        if b:sub(-1) == "*" then
-            local pre = b:sub(1, -2)
-            for name in pairs(set) do
-                if name:sub(1, #pre) == pre then return true end
+    for _, base in ipairs({ ... }) do
+        if base:sub(-1) == "*" then
+            local prefix = base:sub(1, -2)
+            for statName in pairs(set) do
+                if statName:sub(1, #prefix) == prefix then return true end
             end
-        elseif set[b] then
+        elseif set[base] then
             return true
         end
     end
     return false
 end
 
-local function flags(v)
-    local out = {}
-    if type(v) == "string" then
-        for w in v:gmatch("[^;%s]+") do out[w] = true end
-    elseif v then
-        for _, w in pairs(v) do out[tostring(w)] = true end
+local function flagSet(flags)
+    local result = {}
+    if type(flags) == "string" then
+        for flagName in flags:gmatch("[^;%s]+") do result[flagName] = true end
+    elseif flags then
+        for _, flagName in pairs(flags) do result[tostring(flagName)] = true end
     end
-    return out
+    return result
 end
 
-local function useActions(tpl)
-    local ok, list = pcall(function()
-        local t = Ext.Template.GetTemplate(tpl)
-        return t and t.OnUsePeaceActions
+local function useActions(templateId)
+    local ok, actionList = pcall(function()
+        local template = Ext.Template.GetTemplate(templateId)
+        return template and template.OnUsePeaceActions
     end)
-    return ok and list or nil
+    return ok and actionList or nil
 end
 
-local function spellLevel(tpl)
+local function spellLevel(templateId)
     -- reading a field an action type doesn't have throws, so each one gets its own try
-    for _, a in pairs(useActions(tpl) or {}) do
-        local id = get(a, "Spell") or get(a, "SpellId") or get(a, "SkillID")
-        local s = type(id) == "string" and id ~= "" and Ext.Stats.Get(id)
-        if s then return tonumber(get(s, "Level")) end
+    for _, action in pairs(useActions(templateId) or {}) do
+        local spellId = readStat(action, "Spell") or readStat(action, "SpellId") or readStat(action, "SkillID")
+        local statEntry = type(spellId) == "string" and spellId ~= "" and Ext.Stats.Get(spellId)
+        if statEntry then return tonumber(readStat(statEntry, "Level")) end
     end
 end
 
-local function gearType(stat)
-    if stat.ModifierList == "Weapon" then return "weapon" end
-    local slot = get(stat, "Slot") or ""
-    if slot == "Melee Offhand Weapon" or flags(get(stat, "Proficiency Group")).Shields then return "shield" end
+local function gearType(statEntry)
+    if statEntry.ModifierList == "Weapon" then return "weapon" end
+    local slot = readStat(statEntry, "Slot") or ""
+    if slot == "Melee Offhand Weapon" or flagSet(readStat(statEntry, "Proficiency Group")).Shields then return "shield" end
     if slot == "Amulet" or slot == "Ring" then return "jewelry" end
     if slot == "MusicalInstrument" then return "instrument" end
     if slot:find("^Vanity") or slot == "Underwear" then return "clothes" end
     return "armor"
 end
 
-local function itemType(item, e, stat, b, tpl)
+local function itemType(itemGuid, itemEntity, statEntry, bases, templateId)
     -- some junk (the ribcage) has an empty inventory without being a container, that's
     -- still junk. Whether something is inside is checked per item, see Classify.holds
-    if Osi.IsContainer(item) == 1 then return "container" end
-    local list = stat and stat.ModifierList
+    if Osi.IsContainer(itemGuid) == 1 then return "container" end
+    local modList = statEntry and statEntry.ModifierList
     -- gear first: Fade's grimoire is a ring that inherits the BOOK tag
-    if list == "Weapon" or list == "Armor" then
+    if modList == "Weapon" or modList == "Armor" then
         -- Weightless' salami is a club you can eat
-        if list == "Weapon" and (Osi.ItemGetSupplyValue(item) or 0) > 0 then return "camp" end
-        return gearType(stat)
+        if modList == "Weapon" and (Osi.ItemGetSupplyValue(itemGuid) or 0) > 0 then return "camp" end
+        return gearType(statEntry)
     end
-    if tagged(item, TAG.key) then return "key" end
-    if tagged(item, TAG.scroll) or b._MagicScroll then return "scroll" end
-    if tagged(item, TAG.elixir) then return "elixir" end
+    if hasTag(itemGuid, TAG.key) then return "key" end
+    if hasTag(itemGuid, TAG.scroll) or bases._MagicScroll then return "scroll" end
+    if hasTag(itemGuid, TAG.elixir) then return "elixir" end
     -- oils are coatings that inherit from _Potion
-    if tagged(item, TAG.coating) then return "coating" end
-    if tagged(item, TAG.potion) or b._Potion then return "potion" end
-    if b._Poison then return "coating" end
-    if tagged(item, TAG.arrow) or b._Arrow then return "arrow" end
-    if tagged(item, TAG.grenade) or b._Grenade then return "grenade" end
-    if tagged(item, TAG.alch) or tagged(item, TAG.ingredient) or b.BASE_ALCH_Ingredient or b.BASE_ALCH_Extract then
+    if hasTag(itemGuid, TAG.coating) then return "coating" end
+    if hasTag(itemGuid, TAG.potion) or bases._Potion then return "potion" end
+    if bases._Poison then return "coating" end
+    if hasTag(itemGuid, TAG.arrow) or bases._Arrow then return "arrow" end
+    if hasTag(itemGuid, TAG.grenade) or bases._Grenade then return "grenade" end
+    if hasTag(itemGuid, TAG.alch) or hasTag(itemGuid, TAG.ingredient) or bases.BASE_ALCH_Ingredient or bases.BASE_ALCH_Extract then
         return "ingredient"
     end
-    if tagged(item, TAG.dye) or b._Dyes then return "dye" end
+    if hasTag(itemGuid, TAG.dye) or bases._Dyes then return "dye" end
     -- plates and cups carry the FOOD tag too, they only count when they're worth camp supplies
-    if (Osi.ItemGetSupplyValue(item) or 0) > 0 or tagged(item, TAG.camp) then return "camp" end
-    if tagged(item, TAG.book) or hasBase(b, "OBJ_Book*", "BOOK_*") then return "book" end
-    if tagged(item, TAG.lockpick) or hasBase(b, "OBJ_Kit_ThievesTools", "OBJ_Kit_TrapDisarm", "OBJ_Camp_Pack*") then
+    if (Osi.ItemGetSupplyValue(itemGuid) or 0) > 0 or hasTag(itemGuid, TAG.camp) then return "camp" end
+    if hasTag(itemGuid, TAG.book) or hasBase(bases, "OBJ_Book*", "BOOK_*") then return "book" end
+    if hasTag(itemGuid, TAG.lockpick) or hasBase(bases, "OBJ_Kit_ThievesTools", "OBJ_Kit_TrapDisarm", "OBJ_Camp_Pack*") then
         return "tool"
     end
 
-    local cat = stat and get(stat, "ObjectCategory") or ""
-    if cat:find("^PreciousGem") or b.OBJ_GemGeneric then return "gem" end
+    local category = statEntry and readStat(statEntry, "ObjectCategory") or ""
+    if category:find("^PreciousGem") or bases.OBJ_GemGeneric then return "gem" end
 
-    local acts = useActions(tpl)
-    if acts and #acts > 0 then return "usable" end
+    local actions = useActions(templateId)
+    if actions and #actions > 0 then return "usable" end
     return "misc"
 end
 
-local function build(item, e, tpl, statsId)
-    local stat = statsId and Ext.Stats.Get(statsId)
-    local b = bases(statsId)
-    local f = { tpl = tpl, stats = statsId }
-    f.gold = b._Gold == true or tpl == GOLD
-    f.type = itemType(item, e, stat, b, tpl)
+local function buildInfo(itemGuid, itemEntity, templateId, statsId)
+    local statEntry = statsId and Ext.Stats.Get(statsId)
+    local bases = statBases(statsId)
+    local itemInfo = { tpl = templateId, stats = statsId }
+    itemInfo.gold = bases._Gold == true or templateId == GOLD
+    itemInfo.type = itemType(itemGuid, itemEntity, statEntry, bases, templateId)
 
-    if stat and stat.ModifierList == "Weapon" then
-        f.wgroup = flags(get(stat, "Proficiency Group"))
+    if statEntry and statEntry.ModifierList == "Weapon" then
+        itemInfo.wgroup = flagSet(readStat(statEntry, "Proficiency Group"))
         -- BEYOND's guns are crossbows underneath, keep them out of Bows
-        if hasBase(b, "WPN_Pistol*", "WPN_Musket*", "WPN_Blunderbuss*") or tostring(get(stat, "PassivesMainHand") or ""):find("Firearm") then
-            f.wgroup.HandCrossbows, f.wgroup.HeavyCrossbows, f.wgroup.LightCrossbows = nil, nil, nil
-            f.wgroup.Firearms = true
+        if hasBase(bases, "WPN_Pistol*", "WPN_Musket*", "WPN_Blunderbuss*") or tostring(readStat(statEntry, "PassivesMainHand") or ""):find("Firearm") then
+            itemInfo.wgroup.HandCrossbows, itemInfo.wgroup.HeavyCrossbows, itemInfo.wgroup.LightCrossbows = nil, nil, nil
+            itemInfo.wgroup.Firearms = true
         end
-        if f.wgroup.MartialWeapons then f.simple = "martial" elseif f.wgroup.SimpleWeapons then f.simple = "simple" end
-    elseif stat and stat.ModifierList == "Armor" then
-        f.slot = get(stat, "Slot")
-        f.armor = get(stat, "ArmorType")
+        if itemInfo.wgroup.MartialWeapons then itemInfo.simple = "martial" elseif itemInfo.wgroup.SimpleWeapons then itemInfo.simple = "simple" end
+    elseif statEntry and statEntry.ModifierList == "Armor" then
+        itemInfo.slot = readStat(statEntry, "Slot")
+        itemInfo.armor = readStat(statEntry, "ArmorType")
     end
 
-    if f.type == "scroll" then
-        local cat = stat and get(stat, "ObjectCategory") or ""
-        f.level = tonumber(cat:match("^MagicScroll_(%d+)")) or ((cat == "MagicScroll" or cat:sub(1, 12) == "MagicScroll;") and 1) or spellLevel(tpl)
+    if itemInfo.type == "scroll" then
+        local category = statEntry and readStat(statEntry, "ObjectCategory") or ""
+        itemInfo.level = tonumber(category:match("^MagicScroll_(%d+)")) or ((category == "MagicScroll" or category:sub(1, 12) == "MagicScroll;") and 1) or spellLevel(templateId)
     end
 
-    if stat then
-        f.statRarity = get(stat, "Rarity")
-        f.weight = tonumber(get(stat, "Weight"))
+    if statEntry then
+        itemInfo.statRarity = readStat(statEntry, "Rarity")
+        itemInfo.weight = tonumber(readStat(statEntry, "Weight"))
     end
 
     if fadeOn == nil then fadeOn = Ext.Mod.IsModLoaded(FADE) end
     if fadeOn and statsId then
-        f.fade = (get(stat, "ModId") == FADE) or #(Osi.DB_FED_ItemRarity:Get(statsId, nil) or {}) > 0
+        itemInfo.fade = (readStat(statEntry, "ModId") == FADE) or #(Osi.DB_FED_ItemRarity:Get(statsId, nil) or {}) > 0
     end
-    return f
+    return itemInfo
 end
 
-function Classify.get(item, e)
-    e = e or Ext.Entity.Get(item)
-    if not e then return nil end
+function Classify.get(itemGuid, itemEntity)
+    itemEntity = itemEntity or Ext.Entity.Get(itemGuid)
+    if not itemEntity then return nil end
     -- root template, so "always/never here" covers every copy and not just one placed in a level
-    local tpl = uid(Osi.GetTemplate(item)) or (e.ServerItem and e.ServerItem.Template and e.ServerItem.Template.Id)
-    local statsId = e.Data and e.Data.StatsId
-    if not tpl then return nil end
-    local key = tpl .. "|" .. tostring(statsId)
-    local f = cache[key]
-    if not f then
-        f = build(item, e, tpl, statsId)
-        cache[key] = f
+    local templateId = uid(Osi.GetTemplate(itemGuid)) or (itemEntity.ServerItem and itemEntity.ServerItem.Template and itemEntity.ServerItem.Template.Id)
+    local statsId = itemEntity.Data and itemEntity.Data.StatsId
+    if not templateId then return nil end
+    local cacheKey = templateId .. "|" .. tostring(statsId)
+    local itemInfo = cache[cacheKey]
+    if not itemInfo then
+        itemInfo = buildInfo(itemGuid, itemEntity, templateId, statsId)
+        cache[cacheKey] = itemInfo
     end
-    return f, e
+    return itemInfo, itemEntity
 end
 
 -- has something inside it right now
-function Classify.holds(e)
-    local owner = e and e.InventoryOwner
+function Classify.holds(itemEntity)
+    local owner = itemEntity and itemEntity.InventoryOwner
     if not owner then return false end
-    for _, inv in pairs(owner.Inventories) do
+    for _, inventory in pairs(owner.Inventories) do
         -- a game list, next() doesn't work on those
-        for _ in pairs(inv.InventoryContainer and inv.InventoryContainer.Items or {}) do return true end
+        for _ in pairs(inventory.InventoryContainer and inventory.InventoryContainer.Items or {}) do return true end
     end
     return false
 end
@@ -206,16 +206,16 @@ end
 -- through it made every Rare item Uncommon and so on up
 local BYNUM = { [0] = "Common", "Uncommon", "Rare", "VeryRare", "Legendary" }
 
-function Classify.rarity(e, f)
-    local r = e.Value and e.Value.Rarity
-    if type(r) == "number" then r = BYNUM[r] or f.statRarity end
-    r = r and tostring(r) or f.statRarity
-    if not r or r == "" then return "Common" end
-    return RARITY[r] or "Common"
+function Classify.rarity(itemEntity, itemInfo)
+    local rarity = itemEntity.Value and itemEntity.Value.Rarity
+    if type(rarity) == "number" then rarity = BYNUM[rarity] or itemInfo.statRarity end
+    rarity = rarity and tostring(rarity) or itemInfo.statRarity
+    if not rarity or rarity == "" then return "Common" end
+    return RARITY[rarity] or "Common"
 end
 
-function Classify.value(e)
-    return e.Value and tonumber(e.Value.Value) or 0
+function Classify.value(itemEntity)
+    return itemEntity.Value and tonumber(itemEntity.Value.Value) or 0
 end
 
 -- the scripts also hand out and check plain stuff by template (healing potions, daggers, food),
@@ -223,26 +223,26 @@ end
 local ONEOFF = { key = true, book = true, misc = true, usable = true }
 
 -- a story item, or one the quest scripts look at
-function Classify.quest(item, f)
-    if Osi.IsStoryItem(item) == 1 or QUEST_ITEMS[item] then return true end
-    return f ~= nil and ONEOFF[f.type] == true and QUEST_ITEMS[f.tpl] == true
+function Classify.quest(itemGuid, itemInfo)
+    if Osi.IsStoryItem(itemGuid) == 1 or QUEST_ITEMS[itemGuid] then return true end
+    return itemInfo ~= nil and ONEOFF[itemInfo.type] == true and QUEST_ITEMS[itemInfo.tpl] == true
 end
 
-function Classify.name(item)
-    local h = Osi.GetDisplayName(item)
-    return h and Ext.Loca.GetTranslatedString(h) or ""
+function Classify.name(itemGuid)
+    local handle = Osi.GetDisplayName(itemGuid)
+    return handle and Ext.Loca.GetTranslatedString(handle) or ""
 end
 
 local tagIds
-function Classify.tagId(name)
+function Classify.tagId(tagName)
     if not tagIds then
         tagIds = {}
-        for _, g in pairs(Ext.StaticData.GetAll("Tag")) do
-            local t = Ext.StaticData.Get(g, "Tag")
-            if t and t.Name then tagIds[t.Name] = g end
+        for _, tagGuid in pairs(Ext.StaticData.GetAll("Tag")) do
+            local tagData = Ext.StaticData.Get(tagGuid, "Tag")
+            if tagData and tagData.Name then tagIds[tagData.Name] = tagGuid end
         end
     end
-    return tagIds[name]
+    return tagIds[tagName]
 end
 
 function Classify.reset()
