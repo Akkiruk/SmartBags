@@ -255,6 +255,9 @@ function Sort.context(itemGuid, charGuid, force, from)
     if not itemInfo or itemInfo.gold or itemInfo.tpl == Presets.RULES or Classify.holds(itemEntity) then return nil end
     if itemEntity.Vars.SmartBags_Kept and not force and Sort.setting("keep_taken_out") then return nil end
     if Osi.IsTagged(itemGuid, Classify.TRANSMOG) == 1 then return nil end
+    -- True Transmog swaps gear for a fresh copy of itself, that copy isn't new loot
+    local transmog = Mods.TrueTransmog and Mods.TrueTransmog.Make
+    if transmog and transmog.isRecent and transmog.isRecent(itemGuid) then return nil end
     -- summoned and conjured stuff (pact weapons and the like) vanishes on its own and must never be sold
     if itemEntity.IsSummon or itemEntity.SummonLifetime or Osi.IsTagged(itemGuid, "be460271-537a-4443-a9b5-6c6c6a005ab3") == 1 then return nil end
     return { item = itemGuid, e = itemEntity, f = itemInfo, story = isStory }
