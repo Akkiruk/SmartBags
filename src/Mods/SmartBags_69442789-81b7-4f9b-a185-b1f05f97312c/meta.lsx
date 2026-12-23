@@ -23,10 +23,10 @@
                     <attribute id="Tags" type="LSString" value="Inventory;Utility"/>
                     <attribute id="Type" type="FixedString" value="Add-on"/>
                     <attribute id="UUID" type="FixedString" value="69442789-81b7-4f9b-a185-b1f05f97312c"/>
-                    <attribute id="Version64" type="int64" value="36028848558571520"/>
+                    <attribute id="Version64" type="int64" value="36028850706055168"/>
                     <children>
                         <node id="PublishVersion">
-                            <attribute id="Version64" type="int64" value="36028848558571520"/>
+                            <attribute id="Version64" type="int64" value="36028850706055168"/>
                         </node>
                     </children>
                 </node>
