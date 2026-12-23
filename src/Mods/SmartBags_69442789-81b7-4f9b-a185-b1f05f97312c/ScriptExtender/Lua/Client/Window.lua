@@ -188,7 +188,7 @@ local function markChanged()
     end)
 end
 
-function refresh(pickBag)
+function refresh(pickBag, tries)
     askServer("List", { mute = state.cfg.mute, char = state.char }, function(response)
         if not response.chars then return end
         state.chars = response.chars
@@ -202,6 +202,12 @@ function refresh(pickBag)
             state.char = state.char or (state.chars[1] and state.chars[1].id)
         end
         local charInfo = currentChar()
+        -- a new bag can take a moment to land in the inventory. Don't show another one until then,
+        -- or the next edit goes to that one
+        if tries and tries > 0 and pickBag and not currentBag() then
+            Ext.Timer.WaitFor(300, function() refresh(pickBag, tries - 1) end)
+            return
+        end
         if not currentBag() then state.bag = charInfo and charInfo.bags[1] and charInfo.bags[1].id end
         local bagInfo = currentBag()
         -- the server drops rules with nothing picked yet, so an open rule keeps the local draft
@@ -964,7 +970,7 @@ function newBagForm(editPane)
             end
             setStatus(picked == 1 and L("Made a new bag, now pick what goes in it") or L("Made a %s bag", choices[picked]))
             -- the server may finish the bag a moment later
-            Ext.Timer.WaitFor(300, function() refresh(response.bag) end)
+            Ext.Timer.WaitFor(300, function() refresh(response.bag, 10) end)
         end)
     end
     local cancel = editPane:AddButton(L("Cancel"))
