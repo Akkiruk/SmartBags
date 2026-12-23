@@ -548,8 +548,13 @@ onRequest(Net.Smart, function(request, userId)
     end)
     if ok and type(plainName) == "string" and plainName ~= "" then
         Osi.SetStoryDisplayName(bagGuid, plainName)
-        local handle = Ext.Entity.Get(bagGuid).DisplayName.Name.Handle.Handle
-        if handle:find("^ResStr_") then Net.Names:Broadcast({ [handle] = plainName }) end
+        -- the new name lands a tick later, and every bag with the same name shares one handle. Reading it
+        -- straight away got the old one, so all bags called Scrolls turned into Old Pouch
+        Ext.Timer.WaitFor(300, function()
+            local bagEntity = Ext.Entity.Get(bagGuid)
+            local handle = bagEntity and bagEntity.DisplayName.Name.Handle.Handle
+            if handle and handle:find("^ResStr_") then Net.Names:Broadcast({ [handle] = Osi.ResolveTranslatedString(handle) }) end
+        end)
     end
     Sort.known[bagGuid] = nil
     saveReg()
