@@ -170,7 +170,9 @@ local function buildInfo(itemGuid, itemEntity, templateId, statsId)
 
     if fadeOn == nil then fadeOn = Ext.Mod.IsModLoaded(FADE) end
     if fadeOn and statsId then
-        itemInfo.fade = (readStat(statEntry, "ModId") == FADE) or #(Osi.DB_FED_ItemRarity:Get(statsId, nil) or {}) > 0
+        -- gone since Fade 1.0.0.26
+        local fadeRarity = Osi.DB_FED_ItemRarity
+        itemInfo.fade = readStat(statEntry, "ModId") == FADE or (fadeRarity ~= nil and #(fadeRarity:Get(statsId, nil) or {}) > 0)
     end
     return itemInfo
 end
