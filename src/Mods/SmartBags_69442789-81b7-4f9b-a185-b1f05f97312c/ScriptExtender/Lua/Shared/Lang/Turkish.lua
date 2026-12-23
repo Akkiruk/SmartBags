@@ -126,7 +126,6 @@ Lang.add("Turkish", {
     ["Reload"] = "Yeniden yükle",
     ["Reads the bags from the game again."] = "Çantaları oyundan tekrar okur.",
     ["Checking %d items"] = "%d eşya kontrol ediliyor",
-    ["Added a New Bag, set it up with its Bag Rules"] = "Yeni Çanta eklendi, Çanta Kuralları ile ayarla",
     ["Camp chest: sorted %d item: %s"] = "Kamp sandığı: %d eşya sıralandı: %s",
     ["Camp chest: sorted %d items: %s"] = "Kamp sandığı: %d eşya sıralandı: %s",
     ["Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs."] = "Smart Bags, %s için %d çanta verdi. Neyi alacağını değiştirmek için birinin içindeki Çanta Kuralları'nı kullan.",
@@ -390,7 +389,6 @@ Lang.add("Turkish", {
     ["Share, stop or delete"] = "Paylaş, durdur ya da sil",
     ["That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room."] = "Bir karakterin taşıyabileceği en fazla bu (%d). Yer açmak için Paylaş, durdur ya da sil altında birine sıralamayı durdur ya da birini sil.",
     ["Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."] = "Sadece İksirler ve Eliksirler, Parşömenler, Cephane, Fırlatılabilirler ve Kaplamalar için. Kendi görünüşü var ve sadece Smart Bags kuruluyken var olur. Sonra Diğer seçenekler'den değiştirebilirsin.",
-    ["What should it hold? Click one."] = "İçinde ne olsun? Birine tıkla.",
     ["Empty, I'll set it up"] = "Boş, ben ayarlarım",
     ["How it works"] = "Nasıl çalışır",
     ["Each bag on the left has a list of what goes in it."] = "Soldaki her çantanın içine ne gireceğine dair bir listesi var.",
@@ -400,4 +398,7 @@ Lang.add("Turkish", {
     ["Got it"] = "Anladım",
     ["Everyone in this save can then pick it when setting up a bag or under + New bag. Same name again updates it."] = "Böylece bu kayıttaki herkes bir çanta ayarlarken ya da + Yeni çanta altında onu seçebilir. Aynı isim tekrar onu günceller.",
     ["Made a new bag, now pick what goes in it"] = "Yeni çanta yapıldı, şimdi içine ne gireceğini seç",
+    ["What should it hold?"] = "İçinde ne dursun?",
+    ["Create bag"] = "Çantayı oluştur",
+    ["Cancel"] = "İptal",
 })

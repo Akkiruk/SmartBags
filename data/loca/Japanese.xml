@@ -38,7 +38,7 @@
   <content contentuid="h182ef42agff3eg4db6g9cdag51060f2b38c7" version="1">今すぐ整理</content>
   <content contentuid="he285b8cag1bbag4580g8288gdd025913512c" version="1">全キャラクターの持ち物をそれぞれのスマートバッグに入れます。ホットバーの「インベントリ整理」は1人分だけ行います。</content>
   <content contentuid="hac4692dfgc8b2g48f3gb188ga8a926714d43" version="1">新しいバッグ</content>
-  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">今のキャラクターのインベントリに空の「新しいバッグ」を入れます。「バッグを召喚」と同じです。</content>
+  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Smart Bags ウィンドウを開いて、新しいバッグの見た目、入れる物、名前を決めます。</content>
   <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">バッグウィンドウを開く</content>
   <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Smart Bagsウィンドウを開く予備の方法です。普段は「バッグのルール」か「インベントリ整理」を使います。</content>
 </contentList>

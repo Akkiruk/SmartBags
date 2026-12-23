@@ -126,7 +126,6 @@ Lang.add("German", {
     ["Reload"] = "Neu laden",
     ["Reads the bags from the game again."] = "Liest die Taschen neu aus dem Spiel.",
     ["Checking %d items"] = "Prüfe %d Gegenstände",
-    ["Added a New Bag, set it up with its Bag Rules"] = "Neue Tasche hinzugefügt, richte sie mit ihren Taschenregeln ein",
     ["Camp chest: sorted %d item: %s"] = "Lagertruhe: %d Gegenstand sortiert: %s",
     ["Camp chest: sorted %d items: %s"] = "Lagertruhe: %d Gegenstände sortiert: %s",
     ["Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs."] = "Smart Bags hat %s %d Taschen gegeben. Mit den Taschenregeln darin änderst du, was sie einsammeln.",
@@ -388,7 +387,6 @@ Lang.add("German", {
     ["Share, stop or delete"] = "Teilen, stoppen oder löschen",
     ["That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room."] = "Mehr kann ein Charakter nicht tragen (%d). Hör unter Teilen, stoppen oder löschen bei einer auf zu sortieren oder lösch eine, um Platz zu machen.",
     ["Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."] = "Nur für Tränke & Elixiere, Schriftrollen, Munition, Wurfobjekte und Beschichtungen. Hat ein eigenes Aussehen und existiert nur, solange Smart Bags installiert ist. Lässt sich später unter Mehr Optionen umstellen.",
-    ["What should it hold? Click one."] = "Was soll rein? Eins anklicken.",
     ["Empty, I'll set it up"] = "Leer, ich richte sie selbst ein",
     ["How it works"] = "So funktioniert's",
     ["Each bag on the left has a list of what goes in it."] = "Jede Tasche links hat eine Liste, was in sie hineinkommt.",
@@ -398,4 +396,7 @@ Lang.add("German", {
     ["Got it"] = "Verstanden",
     ["Everyone in this save can then pick it when setting up a bag or under + New bag. Same name again updates it."] = "Dann kann jeder in diesem Spielstand sie beim Einrichten einer Tasche oder unter + Neue Tasche wählen. Derselbe Name nochmal aktualisiert sie.",
     ["Made a new bag, now pick what goes in it"] = "Neue Tasche gemacht, jetzt wähl aus, was hineinkommt",
+    ["What should it hold?"] = "Was soll rein?",
+    ["Create bag"] = "Tasche erstellen",
+    ["Cancel"] = "Abbrechen",
 })

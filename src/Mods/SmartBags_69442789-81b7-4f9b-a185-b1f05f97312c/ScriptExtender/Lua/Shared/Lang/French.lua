@@ -127,7 +127,6 @@ Lang.add("French", {
     ["Reload"] = "Recharger",
     ["Reads the bags from the game again."] = "Relit les sacs depuis le jeu.",
     ["Checking %d items"] = "Vérification de %d objets",
-    ["Added a New Bag, set it up with its Bag Rules"] = "Nouveau sac ajouté, configure-le avec ses Règles du sac",
     ["Camp chest: sorted %d item: %s"] = "Coffre du camp : %d objet trié : %s",
     ["Camp chest: sorted %d items: %s"] = "Coffre du camp : %d objets triés : %s",
     ["Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs."] = "Smart Bags a donné à %s %d sacs. Utilise les Règles du sac dans l'un d'eux pour changer ce qu'il ramasse.",
@@ -386,7 +385,6 @@ Lang.add("French", {
     ["Share, stop or delete"] = "Partager, arrêter ou supprimer",
     ["That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room."] = "C'est le maximum pour un personnage (%d). Arrête de trier dans un sac ou supprimes-en un dans Partager, arrêter ou supprimer pour faire de la place.",
     ["Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."] = "Seulement pour Potions & Élixirs, Parchemins, Munitions, Objets de jet et Enduits. A sa propre apparence et n'existe que tant que Smart Bags est installé. Tu pourras changer ça plus tard dans Plus d'options.",
-    ["What should it hold? Click one."] = "Qu'est-ce qu'il doit contenir ? Clique sur un.",
     ["Empty, I'll set it up"] = "Vide, je m'en occupe",
     ["How it works"] = "Comment ça marche",
     ["Each bag on the left has a list of what goes in it."] = "Chaque sac à gauche a une liste de ce qui va dedans.",
@@ -396,4 +394,7 @@ Lang.add("French", {
     ["Got it"] = "Compris",
     ["Everyone in this save can then pick it when setting up a bag or under + New bag. Same name again updates it."] = "Tout le monde dans cette partie pourra alors le choisir en préparant un sac ou dans + Nouveau sac. Le même nom le met à jour.",
     ["Made a new bag, now pick what goes in it"] = "Nouveau sac créé, choisis maintenant ce qui va dedans",
+    ["What should it hold?"] = "Que doit-il contenir ?",
+    ["Create bag"] = "Créer le sac",
+    ["Cancel"] = "Annuler",
 })

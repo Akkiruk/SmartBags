@@ -38,7 +38,7 @@
   <content contentuid="h182ef42agff3eg4db6g9cdag51060f2b38c7" version="1">Разложить сейчас</content>
   <content contentuid="he285b8cag1bbag4580g8288gdd025913512c" version="1">Раскладывает вещи всех твоих персонажей по их умным сумкам. «Разобрать инвентарь» на панели делает это для одного персонажа.</content>
   <content contentuid="hac4692dfgc8b2g48f3gb188ga8a926714d43" version="1">Новая сумка</content>
-  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Кладёт пустую «Новую сумку» в инвентарь текущего персонажа, как и действие «Призвать сумку».</content>
+  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Открывает окно Smart Bags, чтобы настроить новую сумку: вид, содержимое и название.</content>
   <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">Открыть окно сумок</content>
   <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Запасной способ открыть окно Smart Bags. Обычно для этого есть предмет «Правила сумки» или «Разобрать инвентарь».</content>
 </contentList>

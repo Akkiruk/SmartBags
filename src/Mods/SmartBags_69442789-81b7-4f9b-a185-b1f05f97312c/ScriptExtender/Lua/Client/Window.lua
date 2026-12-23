@@ -8,6 +8,7 @@ local state = {
     draftOf = nil,
     dirty = false,
     edit = nil,  -- index of the rule that's open for changing
+    making = nil,  -- the new bag being set up
     fold = {},
     preview = nil,
     rest = nil,
@@ -92,7 +93,7 @@ local function showSaved(message)
     end)
 end
 
-local render, refresh, fillPreview, presetPicker
+local render, refresh, fillPreview, presetPicker, newBagForm
 
 -- the built-in presets plus the ones people saved from their own bags
 local function allPresets()
@@ -687,6 +688,7 @@ local function drawEditor(editPane, tabPanel)
     local bagDraft = state.draft
     local bagInfo = currentBag()
     tabPanel.pv = nil
+    if state.making then return newBagForm(editPane) end
     if not bagDraft or not bagInfo then
         if currentChar() then addNote(editPane, L("Pick a bag on the left, or make one with + New bag.")) end
         return
@@ -775,13 +777,13 @@ local function presetTip(preset)
 end
 
 -- one button per preset, a few to a row. onPick gets the preset.
-local function presetButtons(group, gridKey, list, onPick, label)
+local function presetButtons(group, gridKey, list, onPick)
     local cols = 3
     local grid = group:AddTable("presets" .. gridKey, cols)
     local tableRow
     for i, preset in ipairs(list) do
         if (i - 1) % cols == 0 then tableRow = grid:AddRow() end
-        local button = tableRow:AddCell():AddButton((label and label(preset) or L(preset.name)) .. "##" .. gridKey .. i)
+        local button = tableRow:AddCell():AddButton(L(preset.name) .. "##" .. gridKey .. i)
         local tipText = presetTip(preset)
         if tipText ~= "" then addTooltip(button, tipText) end
         button.OnClick = function() onPick(preset, button) end
@@ -899,75 +901,117 @@ local function hostSettings(group)
     end
 end
 
-local popups = 0
-local function newBag(group, charInfo, bagCap)
-    local full = #charInfo.bags >= bagCap
-    local button = group:AddButton(L("+ New bag"))
-    button.Disabled = full
-    if full then
-        addNote(group, L("That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room.", bagCap))
+-- nothing exists until Create bag, so what's picked so far sits in state.making
+local function startNew()
+    saveDraft()
+    local charInfo = currentChar()
+    -- a camp chest can't get a new bag, go back to whoever is being played
+    if charInfo and charInfo.camp then
+        state.char, state.bag = nil, nil
+        refresh()
+    end
+    state.making = { style = 1, preset = "empty", native = false }
+    redraw()
+end
+
+function newBagForm(editPane)
+    local making, charInfo = state.making, currentChar()
+    if not charInfo then return end
+    editPane:AddSeparatorText(L("New Bag"))
+    local bagCap = state.server.cap or Presets.CAP
+    if #charInfo.bags >= bagCap then
+        addNote(editPane, L("That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room.", bagCap))
         return
     end
-    -- a fresh id each time, or the rebuilt list keeps the popup open after a bag is made
-    popups = popups + 1
-    local popup = group:AddPopup("newbag" .. popups)
-    button.OnClick = function() popup:Open() end
-    -- the game's popup background is see-through, the window text showed through and the tick box vanished
-    popup:SetColor("PopupBg", { 0.12, 0.1, 0.09, 0.98 })
-    popup:SetColor("FrameBg", { 0.32, 0.28, 0.24, 1 })
 
-    local styleNames = {}
-    for i, style in ipairs(Presets.styles) do styleNames[i] = L(style.label) end
-    popup:AddText(L("Look:"))
-    local style = popup:AddCombo("##newstyle")
-    style.SameLine = true
-    style.ItemWidth = 160
-    style.Options = styleNames
-    style.SelectedIndex = 0
-    local native = popup:AddCheckbox(L("Let the game fill it on pickup"), false)
-    addTooltip(native, L("Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."))
-    native.OnChange = function(widget) style.Visible = not widget.Checked end
-    popup:AddSeparatorText(L("What should it hold? Click one."))
-
-    local list = {}
+    local list, choices, picked = { Presets.byId.empty }, { L("Empty, I'll set it up") }, 1
     for _, preset in ipairs(allPresets()) do
-        if preset.id ~= "empty" then list[#list + 1] = preset end
+        if preset.id ~= "empty" then
+            list[#list + 1] = preset
+            choices[#list] = preset.label or L(preset.name)
+            if preset.id == making.preset then picked = #list end
+        end
     end
-    list[#list + 1] = Presets.byId.empty
-    presetButtons(popup, "new", list, function(preset)
-        local request = { char = charInfo.id, style = Presets.styles[style.SelectedIndex + 1].id, preset = preset.id,
-            native = preset.native ~= nil and native.Checked }
-        -- "New Bag" so picking a preset afterwards also names it
-        if preset.id == "empty" then request.name = L("New Bag") end
-        askServer("New", request, function(response)
-            if not response.bag then return end
-            setStatus(preset.id == "empty" and L("Made a new bag, now pick what goes in it")
-                or L("Made a %s bag", preset.label or L(preset.name)))
+    local preset = list[picked]
+    local native = making.native and preset.native ~= nil
+
+    editPane:AddText(L("What should it hold?"))
+    local holds = editPane:AddCombo("##newholds")
+    holds.ItemWidth = 300
+    holds.Options = choices
+    holds.SelectedIndex = picked - 1
+    holds.OnChange = function(widget)
+        making.preset = list[widget.SelectedIndex + 1].id
+        redraw()
+    end
+    if #preset.rules > 0 then addNote(editPane, presetTip(preset)) end
+    if preset.native then
+        local fill = editPane:AddCheckbox(L("Let the game fill it on pickup"), native)
+        addTooltip(fill, L("Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."))
+        fill.OnChange = function(widget)
+            making.native = widget.Checked
+            redraw()
+        end
+    end
+
+    if not native then
+        local styleNames = {}
+        for i, style in ipairs(Presets.styles) do styleNames[i] = L(style.label) end
+        editPane:AddText(L("Look:"))
+        local look = editPane:AddCombo("##newstyle")
+        look.ItemWidth = 300
+        look.Options = styleNames
+        look.SelectedIndex = making.style - 1
+        look.OnChange = function(widget) making.style = widget.SelectedIndex + 1 end
+    end
+
+    -- "New Bag" for an empty one, so picking a preset afterwards also names it
+    local ownName = picked == 1 and L("New Bag") or choices[picked]
+    editPane:AddText(L("Bag name"))
+    local nameInput = editPane:AddInputText("##newname", making.name or ownName)
+    nameInput.ItemWidth = 300
+    nameInput.OnChange = function(widget) making.name = widget.Text ~= "" and widget.Text or nil end
+
+    editPane:AddDummy(0, 6)
+    local create = editPane:AddButton(L("Create bag"))
+    create.OnClick = function()
+        if state.making ~= making then return end
+        state.making = nil
+        askServer("New", { char = charInfo.id, style = Presets.styles[making.style].id, preset = preset.id, native = native,
+            name = making.name or ownName, named = making.name ~= nil }, function(response)
+            if not response.bag then
+                state.making = making
+                return redraw()
+            end
+            setStatus(picked == 1 and L("Made a new bag, now pick what goes in it") or L("Made a %s bag", choices[picked]))
             -- the server may finish the bag a moment later
-            Ext.Timer.WaitFor(300, function()
-                saveDraft(function() refresh(response.bag) end)
-            end)
+            Ext.Timer.WaitFor(300, function() refresh(response.bag) end)
         end)
-    end, function(preset)
-        if preset.id == "empty" then return L("Empty, I'll set it up") end
-        return preset.mine and preset.label or L(preset.name)
-    end)
+    end
+    local cancel = editPane:AddButton(L("Cancel"))
+    cancel.SameLine = true
+    cancel.OnClick = function()
+        state.making = nil
+        redraw()
+    end
 
     local plainBags = charInfo.plain or {}
     if #plainBags == 0 then return end
-    popup:AddSeparator()
-    popup:AddText(L("Or use a bag you already carry:"))
-    local choices = {}
-    for i, plain in ipairs(plainBags) do choices[i] = plain.name end
-    local which = popup:AddCombo("##plain")
-    which.ItemWidth = 240
-    which.Options = choices
+    editPane:AddDummy(0, 6)
+    editPane:AddSeparator()
+    editPane:AddText(L("Or use a bag you already carry:"))
+    local plainNames = {}
+    for i, plain in ipairs(plainBags) do plainNames[i] = plain.name end
+    local which = editPane:AddCombo("##plain")
+    which.ItemWidth = 300
+    which.Options = plainNames
     which.SelectedIndex = 0
-    local smart = popup:AddButton(L("Turn into a smart bag"))
+    local smart = editPane:AddButton(L("Turn into a smart bag"))
     smart.OnClick = function()
-        local plain = plainBags[which.SelectedIndex + 1]
-        askServer("Smart", { bag = plain.id, on = true }, function(response)
-            if response.ok then saveDraft(function() refresh(response.bag) end) end
+        askServer("Smart", { bag = plainBags[which.SelectedIndex + 1].id, on = true }, function(response)
+            if not response.ok then return end
+            state.making = nil
+            refresh(response.bag)
         end)
     end
 end
@@ -990,9 +1034,11 @@ local function bagList(group)
         local countText = itemCount == 1 and L("%d item", itemCount) or L("%d items", itemCount)
         if bagInfo.data.on == false then countText = L("%s, paused", countText) end
         local tableRow = group:AddSelectable(string.format("%s (%s)##bag%s", bagInfo.data.name, countText, bagInfo.id))
-        tableRow.Selected = bagInfo.id == state.bag
+        tableRow.Selected = bagInfo.id == state.bag and not state.making
         tableRow.OnClick = function()
-            if bagInfo.id == state.bag then return redraw(true) end
+            local wasMaking = state.making ~= nil
+            state.making = nil
+            if bagInfo.id == state.bag then return redraw(not wasMaking) end
             saveDraft(function()
                 state.bag, state.preview, state.rest = bagInfo.id, nil, nil
                 refresh(bagInfo.id)
@@ -1002,7 +1048,13 @@ local function bagList(group)
     if charInfo.camp then return end
     if #charInfo.bags == 0 then addNote(group, L("No smart bags yet. Make one here, or cast Summon Bag.")) end
     group:AddDummy(0, 6)
-    newBag(group, charInfo, bagCap)
+    local full = #charInfo.bags >= bagCap
+    local button = group:AddButton(L("+ New bag"))
+    button.Disabled = full
+    button.OnClick = startNew
+    if full then
+        addNote(group, L("That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room.", bagCap))
+    end
 
     local kept = charInfo.kept or 0
     if kept > 0 then
@@ -1056,7 +1108,7 @@ local function addPanel(parent)
         local charInfo = state.chars[widget.SelectedIndex + 1]
         if charInfo and charInfo.id ~= state.char then
             saveDraft(function()
-                state.char, state.bag, state.preview, state.rest = charInfo.id, nil, nil, nil
+                state.char, state.bag, state.preview, state.rest, state.making = charInfo.id, nil, nil, nil, nil
                 refresh()
             end)
         end
@@ -1135,7 +1187,10 @@ local function showWindow(pickBag)
         local width, height = math.max(900, viewport[1] * 0.55), math.max(620, viewport[2] * 0.65)
         -- runs once per session (window is only made once), so a resize sticks until the next load
         window:SetSize({ math.min(width, viewport[1] * 0.95), math.min(height, viewport[2] * 0.9) }, "Always")
-        window.OnClose = function() saveDraft() end
+        window.OnClose = function()
+            state.making = nil
+            saveDraft()
+        end
         addPanel(window)
     end
     window.Open = true
@@ -1145,6 +1200,7 @@ end
 
 local function toggleWindow()
     if window and window.Open then
+        state.making = nil
         saveDraft()
         window.Open = false
         window.Visible = false
@@ -1188,14 +1244,8 @@ if MCM then
     end)
 
     MCM.EventButton.RegisterCallback("new_bag", function()
-        askServer("New", { style = "pouch", preset = "empty", name = L("New Bag") }, function(response)
-            if response.error then
-                MCM.EventButton.ShowFeedback("new_bag", response.error, "error")
-            else
-                MCM.EventButton.ShowFeedback("new_bag", L("Added a New Bag, set it up with its Bag Rules"), "success")
-                Ext.Timer.WaitFor(300, function() refresh() end)
-            end
-        end)
+        showWindow()
+        startNew()
     end)
 else
     Ext.Events.KeyInput:Subscribe(function(keyEvent)
@@ -1219,6 +1269,7 @@ end
 Ext.Events.KeyInput:Subscribe(function(keyEvent)
     if keyEvent.Event ~= "KeyDown" or keyEvent.Repeat or tostring(keyEvent.Key) ~= "ESCAPE" then return end
     if window and window.Open then
+        state.making = nil
         saveDraft()
         window.Open = false
         pcall(function() keyEvent:PreventAction() end)
@@ -1239,6 +1290,7 @@ Net.Opened:SetHandler(function(message)
         -- opening a bag only follows along when the window is already up
         return
     end
+    if message.open then state.making = nil end
     saveDraft(function()
         if message.char and message.char ~= state.char then state.char, state.bag = message.char, nil end
         if message.bag and message.bag ~= state.bag then state.bag, state.preview, state.rest = message.bag, nil, nil end
@@ -1263,7 +1315,7 @@ Ext.Events.GameStateChanged:Subscribe(function(stateEvent)
         if #panels > 0 then refresh() end
     elseif toState == "Menu" or toState == "UnloadSession" or toState == "LoadSession" then
         ready = false
-        state.chars, state.char, state.bag, state.draft, state.draftOf, state.dirty, state.edit = {}, nil, nil, nil, nil, false, nil
+        state.chars, state.char, state.bag, state.draft, state.draftOf, state.dirty, state.edit, state.making = {}, nil, nil, nil, nil, false, nil, nil
     end
 end)
 

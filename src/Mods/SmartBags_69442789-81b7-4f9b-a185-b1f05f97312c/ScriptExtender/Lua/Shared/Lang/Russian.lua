@@ -127,7 +127,6 @@ Lang.add("Russian", {
     ["Reload"] = "Обновить",
     ["Reads the bags from the game again."] = "Заново читает сумки из игры.",
     ["Checking %d items"] = "Проверяю предметы: %d",
-    ["Added a New Bag, set it up with its Bag Rules"] = "Добавлена «Новая сумка», настрой её через «Правила сумки»",
     ["Camp chest: sorted %d item: %s"] = "Сундук лагеря: разложен %d предмет: %s",
     ["Camp chest: sorted %d items: %s"] = "Сундук лагеря: разложено %d шт.: %s",
     ["Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs."] = "Smart Bags выдал персонажу %s сумки (%d шт.). Используй «Правила сумки» внутри, чтобы поменять, что она берёт.",
@@ -391,7 +390,6 @@ Lang.add("Russian", {
     ["Share, stop or delete"] = "Поделиться, остановить или удалить",
     ["That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room."] = "Больше одному персонажу не унести (%d). Перестань раскладывать в одну или удали одну в разделе Поделиться, остановить или удалить, чтобы освободить место.",
     ["Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."] = "Только для: Зелья и эликсиры, Свитки, Боеприпасы, Метательное и Покрытия. Свой вид, существует только пока установлен Smart Bags. Можно поменять потом в разделе Ещё настройки.",
-    ["What should it hold? Click one."] = "Что в ней носить? Нажми на один.",
     ["Empty, I'll set it up"] = "Пустая, настрою сам",
     ["How it works"] = "Как это работает",
     ["Each bag on the left has a list of what goes in it."] = "У каждой сумки слева есть список того, что в неё кладётся.",
@@ -401,4 +399,7 @@ Lang.add("Russian", {
     ["Got it"] = "Понятно",
     ["Everyone in this save can then pick it when setting up a bag or under + New bag. Same name again updates it."] = "Тогда любой в этом сохранении сможет выбрать его при настройке сумки или в + Новая сумка. То же имя ещё раз обновляет его.",
     ["Made a new bag, now pick what goes in it"] = "Новая сумка готова, теперь выбери, что в неё кладётся",
+    ["What should it hold?"] = "Что в ней хранить?",
+    ["Create bag"] = "Создать сумку",
+    ["Cancel"] = "Отмена",
 })

@@ -125,7 +125,6 @@ Lang.add("Spanish", {
     ["Reload"] = "Recargar",
     ["Reads the bags from the game again."] = "Vuelve a leer las bolsas del juego.",
     ["Checking %d items"] = "Revisando %d objetos",
-    ["Added a New Bag, set it up with its Bag Rules"] = "Se añadió una Bolsa nueva, configúrala con sus Reglas de la bolsa",
     ["Camp chest: sorted %d item: %s"] = "Cofre del campamento: %d objeto ordenado: %s",
     ["Camp chest: sorted %d items: %s"] = "Cofre del campamento: %d objetos ordenados: %s",
     ["Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs."] = "Smart Bags le dio a %s %d bolsas. Usa las Reglas de la bolsa que hay dentro de una para cambiar lo que acepta.",
@@ -388,7 +387,6 @@ Lang.add("Spanish", {
     ["Share, stop or delete"] = "Compartir, parar o borrar",
     ["That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room."] = "Es lo máximo que puede llevar un personaje (%d). Deja de ordenar en una o borra una en Compartir, parar o borrar para hacer sitio.",
     ["Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."] = "Solo para Pociones y elixires, Pergaminos, Munición, Arrojadizos y Recubrimientos. Tiene su propio aspecto y solo existe mientras Smart Bags esté instalado. Puedes cambiarlo luego en Más opciones.",
-    ["What should it hold? Click one."] = "¿Qué debe llevar? Haz clic en uno.",
     ["Empty, I'll set it up"] = "Vacía, la preparo yo",
     ["How it works"] = "Cómo funciona",
     ["Each bag on the left has a list of what goes in it."] = "Cada bolsa de la izquierda tiene una lista de lo que va en ella.",
@@ -398,4 +396,7 @@ Lang.add("Spanish", {
     ["Got it"] = "Entendido",
     ["Everyone in this save can then pick it when setting up a bag or under + New bag. Same name again updates it."] = "Así todos en esta partida pueden elegirlo al preparar una bolsa o en + Bolsa nueva. El mismo nombre otra vez lo actualiza.",
     ["Made a new bag, now pick what goes in it"] = "Bolsa nueva creada, ahora elige qué va dentro",
+    ["What should it hold?"] = "¿Qué debe guardar?",
+    ["Create bag"] = "Crear bolsa",
+    ["Cancel"] = "Cancelar",
 })

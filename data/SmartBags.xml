@@ -38,7 +38,7 @@
   <content contentuid="h182ef42agff3eg4db6g9cdag51060f2b38c7" version="1">Sort now</content>
   <content contentuid="he285b8cag1bbag4580g8288gdd025913512c" version="1">Sorts the loose items of all your characters into their smart bags. Sort Inventory on the hotbar does it for one character.</content>
   <content contentuid="hac4692dfgc8b2g48f3gb188ga8a926714d43" version="1">New bag</content>
-  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Puts an empty New Bag in your current character's inventory, same as the Summon Bag action.</content>
+  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Opens the Smart Bags window to set up a new bag: its look, what it holds and its name.</content>
   <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">Open the Bags window</content>
   <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Backup way to open the Smart Bags window. Normally you'd use a Bag Rules item or Sort Inventory.</content>
 </contentList>

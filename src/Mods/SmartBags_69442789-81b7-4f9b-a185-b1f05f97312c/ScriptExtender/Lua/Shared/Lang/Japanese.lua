@@ -127,7 +127,6 @@ Lang.add("Japanese", {
     ["Reload"] = "再読み込み",
     ["Reads the bags from the game again."] = "ゲームからバッグを読み直します。",
     ["Checking %d items"] = "%d個のアイテムを確認中",
-    ["Added a New Bag, set it up with its Bag Rules"] = "新しいバッグを追加しました。「バッグのルール」で設定してください",
     ["Camp chest: sorted %d item: %s"] = "キャンプの収納箱: %d個を整理: %s",
     ["Camp chest: sorted %d items: %s"] = "キャンプの収納箱: %d個を整理: %s",
     ["Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs."] = "Smart Bagsが%sにバッグを%d個渡しました。中の「バッグのルール」で入れるものを変えられます。",
@@ -391,7 +390,6 @@ Lang.add("Japanese", {
     ["Share, stop or delete"] = "共有・停止・削除",
     ["That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room."] = "1人が持てるのはここまでです (%d)。「共有・停止・削除」でどれかの整理を止めるか削除して空きを作ってください。",
     ["Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."] = "ポーションとエリクサー、スクロール、弾薬、投擲物、コーティングのみ。専用の見た目で、Smart Bags が入っている間だけ存在します。あとから「その他のオプション」で切り替えられます。",
-    ["What should it hold? Click one."] = "何を入れますか？1つクリック。",
     ["Empty, I'll set it up"] = "空っぽ、自分で設定する",
     ["How it works"] = "使い方",
     ["Each bag on the left has a list of what goes in it."] = "左の各バッグには、何を入れるかのリストがあります。",
@@ -401,4 +399,7 @@ Lang.add("Japanese", {
     ["Got it"] = "わかった",
     ["Everyone in this save can then pick it when setting up a bag or under + New bag. Same name again updates it."] = "このセーブの全員が、バッグを設定するときや「+ 新しいバッグ」で選べるようになります。同じ名前でもう一度保存すると更新されます。",
     ["Made a new bag, now pick what goes in it"] = "新しいバッグを作りました。何を入れるか選んでください",
+    ["What should it hold?"] = "何を入れますか？",
+    ["Create bag"] = "バッグを作成",
+    ["Cancel"] = "キャンセル",
 })

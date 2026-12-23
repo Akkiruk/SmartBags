@@ -148,7 +148,7 @@
               "Id": "new_bag",
               "Name": "New bag",
               "Type": "event_button",
-              "Description": "Puts an empty New Bag in your current character's inventory, same as the Summon Bag action.",
+              "Description": "Opens the Smart Bags window to set up a new bag: its look, what it holds and its name.",
               "Options": {
                 "Label": "New bag",
                 "Cooldown": 2

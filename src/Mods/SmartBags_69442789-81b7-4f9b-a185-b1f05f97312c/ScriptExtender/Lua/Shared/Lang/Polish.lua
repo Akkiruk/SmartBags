@@ -127,7 +127,6 @@ Lang.add("Polish", {
     ["Reload"] = "Odśwież",
     ["Reads the bags from the game again."] = "Wczytuje torby z gry jeszcze raz.",
     ["Checking %d items"] = "Sprawdzam przedmioty: %d",
-    ["Added a New Bag, set it up with its Bag Rules"] = "Dodano Nową torbę, ustaw ją przez jej Reguły torby",
     ["Camp chest: sorted %d item: %s"] = "Skrzynia obozowa: posortowano %d przedmiot: %s",
     ["Camp chest: sorted %d items: %s"] = "Skrzynia obozowa: posortowano przedmioty (%d): %s",
     ["Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs."] = "%s dostaje od Smart Bags torby (%d). Użyj Reguł torby w środku jednej z nich, żeby zmienić, co zbiera.",
@@ -389,7 +388,6 @@ Lang.add("Polish", {
     ["Share, stop or delete"] = "Udostępnij, zatrzymaj lub usuń",
     ["That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room."] = "Więcej jedna postać nie uniesie (%d). Przestań sortować do jednej albo usuń jedną w Udostępnij, zatrzymaj lub usuń, żeby zrobić miejsce.",
     ["Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."] = "Tylko dla: Mikstury i eliksiry, Zwoje, Amunicja, Do rzucania i Powłoki. Ma własny wygląd i istnieje tylko, gdy Smart Bags jest zainstalowany. Można to później zmienić w Więcej opcji.",
-    ["What should it hold? Click one."] = "Co ma w niej być? Kliknij jeden.",
     ["Empty, I'll set it up"] = "Pusta, sam ją ustawię",
     ["How it works"] = "Jak to działa",
     ["Each bag on the left has a list of what goes in it."] = "Każda torba po lewej ma listę tego, co do niej trafia.",
@@ -399,4 +397,7 @@ Lang.add("Polish", {
     ["Got it"] = "Jasne",
     ["Everyone in this save can then pick it when setting up a bag or under + New bag. Same name again updates it."] = "Wtedy każdy w tym zapisie może go wybrać przy ustawianiu torby albo w + Nowa torba. Ta sama nazwa go aktualizuje.",
     ["Made a new bag, now pick what goes in it"] = "Zrobiono nową torbę, teraz wybierz, co ma do niej trafiać",
+    ["What should it hold?"] = "Co ma trzymać?",
+    ["Create bag"] = "Utwórz torbę",
+    ["Cancel"] = "Anuluj",
 })

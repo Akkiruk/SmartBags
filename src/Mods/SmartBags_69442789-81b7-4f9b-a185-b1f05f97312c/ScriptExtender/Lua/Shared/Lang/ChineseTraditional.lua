@@ -127,7 +127,6 @@ Lang.add("ChineseTraditional", {
     ["Reload"] = "重新載入",
     ["Reads the bags from the game again."] = "重新從遊戲讀取背包。",
     ["Checking %d items"] = "正在檢查 %d 件物品",
-    ["Added a New Bag, set it up with its Bag Rules"] = "已新增新背包，用它的「背包規則」來設定",
     ["Camp chest: sorted %d item: %s"] = "營地箱子：整理了 %d 件物品：%s",
     ["Camp chest: sorted %d items: %s"] = "營地箱子：整理了 %d 件物品：%s",
     ["Smart Bags gave %s %d bags. Use the Bag Rules inside one to change what it grabs."] = "Smart Bags 給了%s %d 個包。用包裡的「背包規則」來改它收什麼。",
@@ -391,7 +390,6 @@ Lang.add("ChineseTraditional", {
     ["Share, stop or delete"] = "分享、停用或刪除",
     ["That's the most one character can carry (%d). Stop sorting into one or delete one under Share, stop or delete to make room."] = "一個角色最多只能帶這麼多 (%d)。在分享、停用或刪除裡停用一個或刪掉一個來騰地方。",
     ["Only for Potions & Elixirs, Scrolls, Ammo, Throwables and Coatings. Uses its own look and only exists while Smart Bags is installed. You can switch it under More options later."] = "只適用於藥水和秘藥、捲軸、彈藥、投擲物和塗油。有自己的外觀，只在安裝 Smart Bags 時存在。之後可以在更多選項裡切換。",
-    ["What should it hold? Click one."] = "要裝什麼？點一個。",
     ["Empty, I'll set it up"] = "空的，我自己設定",
     ["How it works"] = "怎麼用",
     ["Each bag on the left has a list of what goes in it."] = "左邊每個包都有一張清單，寫著裡面放什麼。",
@@ -401,4 +399,7 @@ Lang.add("ChineseTraditional", {
     ["Got it"] = "知道了",
     ["Everyone in this save can then pick it when setting up a bag or under + New bag. Same name again updates it."] = "這樣這個存檔裡的每個人在設定包或 + 新背包時都能選它。同名再存一次會更新它。",
     ["Made a new bag, now pick what goes in it"] = "新包做好了，現在選裡面放什麼",
+    ["What should it hold?"] = "要裝什麼？",
+    ["Create bag"] = "建立背包",
+    ["Cancel"] = "取消",
 })
