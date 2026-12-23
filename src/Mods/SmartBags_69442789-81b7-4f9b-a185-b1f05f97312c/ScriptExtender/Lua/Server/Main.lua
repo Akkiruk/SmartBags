@@ -129,7 +129,7 @@ local function bagCount(charGuid)
 end
 
 -- preset is a preset id, or a whole bag setup when copying one. templateId overrides the look.
-local function newBag(charGuid, styleId, preset, bagName, native, templateId)
+local function newBag(charGuid, styleId, preset, bagName, native, templateId, named)
     local source = type(preset) == "table" and preset or Presets.byId[preset] or mineById(preset) or Presets.byId.empty
     templateId = templateId or (Presets.styleById[styleId] or Presets.styles[1]).tpl
     if native and source.native then templateId = Presets.native[source.native].tpl end
@@ -146,6 +146,7 @@ local function newBag(charGuid, styleId, preset, bagName, native, templateId)
         rules = Presets.copy(source.rules), block = Presets.copy(source.block or {}),
         take = Presets.copy(source.take or {}), skip = Presets.copy(source.skip or {}) })
     bagData.n = serial
+    if type(preset) == "table" then bagData.named = source.named else bagData.named = named == true end
 
     local function finish()
         making[charGuid] = math.max(0, (making[charGuid] or 1) - 1)
@@ -408,7 +409,7 @@ onRequest(Net.New, function(request, userId)
     end
     local bagName = type(request.name) == "string" and request.name:sub(1, 64) or nil
     if not bagName and Presets.byId[request.preset] then bagName = LU(userId, Presets.byId[request.preset].name) end
-    local bagGuid = newBag(charGuid, request.style, request.preset, bagName, request.native == true)
+    local bagGuid = newBag(charGuid, request.style, request.preset, bagName, request.native == true, nil, request.named == true)
     if not bagGuid then return { error = LU(userId, "couldn't spawn the bag") } end
     return { bag = bagGuid }
 end)
@@ -504,7 +505,7 @@ onRequest(Net.Share, function(request, userId)
         local presetName = type(request.name) == "string" and request.name:gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 64) or ""
         if presetName == "" then presetName = bagData.name end
         local preset = Presets.clean(bagData)
-        preset.name, preset.n, preset.on, preset.id = presetName, nil, nil, "mine:" .. presetName
+        preset.name, preset.n, preset.on, preset.named, preset.id = presetName, nil, nil, nil, "mine:" .. presetName
         for i, existing in ipairs(Sort.mine) do
             if existing.id == preset.id then
                 Sort.mine[i] = preset
@@ -529,7 +530,7 @@ onRequest(Net.Smart, function(request, userId)
         if not canSmart(pickedGuid, carrier) then return { error = LU(userId, "that container can't be a smart bag") } end
         if bagCount(carrier) >= Sort.cap() then return { error = LU(userId, "Too many smart bags on that character") } end
         serial = serial + 1
-        local newData = Presets.clean({ name = Classify.name(pickedGuid), prio = 0, rules = {} })
+        local newData = Presets.clean({ name = Classify.name(pickedGuid), prio = 0, rules = {}, named = false })
         newData.n = serial
         setBag(pickedGuid, newData)
         Rules.check({ pickedGuid }, {})

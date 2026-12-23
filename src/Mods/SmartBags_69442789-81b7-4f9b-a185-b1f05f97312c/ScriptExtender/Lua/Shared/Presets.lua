@@ -310,6 +310,8 @@ function Presets.clean(rawData)
         skip = {},
         take = {},
     }
+    -- true once the player typed the name, false while it's one we gave it. Older bags have neither
+    if type(rawData.named) == "boolean" then result.named = rawData.named end
     -- block is the same kind of rule list, for what the bag never takes
     for _, key in ipairs({ "rules", "block" }) do
         for _, rawRule in ipairs(type(rawData[key]) == "table" and rawData[key] or {}) do

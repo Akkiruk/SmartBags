@@ -696,7 +696,10 @@ local function drawEditor(editPane, tabPanel)
     local nameInput = editPane:AddInputText("##bagname", bagDraft.name or "")
     nameInput.SameLine = true
     nameInput.ItemWidth = 300
-    nameInput.OnChange = function(widget) bagDraft.name = widget.Text; markChanged() end
+    nameInput.OnChange = function(widget)
+        bagDraft.name, bagDraft.named = widget.Text, widget.Text ~= ""
+        markChanged()
+    end
 
     bagDraft.rules = bagDraft.rules or {}
     bagDraft.block = bagDraft.block or {}
@@ -755,6 +758,10 @@ local function isUntouched(name)
         or name:match("^New Bag %d*$") then
         return true
     end
+    -- a carried pouch turned smart starts out with the pouch's own name
+    for _, style in ipairs(Presets.styles) do
+        if name:lower() == style.label:lower() or name:lower() == L(style.label):lower() then return true end
+    end
     local pattern = L("New Bag %d"):gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"):gsub("%%%%d", "%%d+")
     return name:match("^" .. pattern .. "$") ~= nil
 end
@@ -806,11 +813,14 @@ function presetPicker(editPane, bagDraft)
             bagDraft.skip = Presets.copy(preset.skip or {})
         end
         -- a name that was only ever a preset's follows the new preset too
-        local named = not bagDraft.name or isUntouched(bagDraft.name)
-        for _, other in ipairs(allPresets()) do
-            if bagDraft.name == (other.label or L(other.name)) then named = true end
+        local follows = bagDraft.named == false
+        if bagDraft.named == nil then
+            follows = isUntouched(bagDraft.name)
+            for _, other in ipairs(allPresets()) do
+                if bagDraft.name == (other.label or L(other.name)) then follows = true end
+            end
         end
-        if named then bagDraft.name = preset.label or L(preset.name) end
+        if follows then bagDraft.name, bagDraft.named = preset.label or L(preset.name), false end
         state.edit = nil
         state.fold.presets = false
         markChanged()
