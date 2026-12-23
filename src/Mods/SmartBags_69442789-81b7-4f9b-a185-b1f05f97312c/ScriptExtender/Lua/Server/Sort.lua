@@ -24,7 +24,7 @@ end
 Sort.defaults = {
     enabled = true, sort_on_pickup = true, notify = "Summary",
     starter_bags = true, starter_companions = true, bag_cap = Presets.CAP, wares_lend = true,
-    keep_taken_out = true,
+    keep_taken_out = true, sort_kept = true,
 }
 
 function Sort.setting(id)
@@ -233,7 +233,7 @@ function Sort.pick(context, bags)
 end
 
 -- checked at move time, so mods that equip on pickup have already done it.
--- force is Sort Inventory / Sort now: those also take the items you pulled out by hand.
+-- force is Sort Inventory / Sort now: those also take the items you pulled out by hand, unless sort_kept is off.
 -- from is the smart bag it's sitting in, for a re-sort after the rules changed
 local WEAR = { weapon = true, armor = true, shield = true, jewelry = true, clothes = true, instrument = true }
 local STORY_SKIP = {
@@ -253,7 +253,7 @@ function Sort.context(itemGuid, charGuid, force, from)
     -- gold in a bag may not count at traders or in dialogue checks
     -- empty containers (crates people climb with) only go where a rule names them, see isMatch
     if not itemInfo or itemInfo.gold or itemInfo.tpl == Presets.RULES or Classify.holds(itemEntity) then return nil end
-    if itemEntity.Vars.SmartBags_Kept and not force and Sort.setting("keep_taken_out") then return nil end
+    if itemEntity.Vars.SmartBags_Kept and Sort.setting("keep_taken_out") and not (force and Sort.setting("sort_kept")) then return nil end
     if Osi.IsTagged(itemGuid, Classify.TRANSMOG) == 1 then return nil end
     -- True Transmog swaps gear for a fresh copy of itself, that copy isn't new loot
     local transmog = Mods.TrueTransmog and Mods.TrueTransmog.Make

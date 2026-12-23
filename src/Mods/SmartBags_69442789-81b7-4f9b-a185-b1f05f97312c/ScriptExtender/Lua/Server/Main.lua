@@ -620,22 +620,8 @@ end)
 
 local function summonBag(charGuid)
     if not Sort.setting("enabled") then return say(charGuid, LC(charGuid, "Smart Bags is switched off.")) end
-    local bagCap = Sort.cap()
-    if bagCount(charGuid) >= bagCap then
-        -- a notification, not a message box: those block the game until someone clicks them away
-        say(charGuid, LC(charGuid, "%s already carries %d smart bags, that's the limit. Stop sorting into one in the Smart Bags window or leave one in camp.", Classify.name(charGuid), bagCap))
-        return
-    end
-    local taken = {}
-    for _, bagInfo in ipairs(Sort.allBags(charGuid)) do taken[bagInfo.d.name] = true end
-    local bagName, i = LC(charGuid, "New Bag"), 1
-    while taken[bagName] do
-        i = i + 1
-        bagName = LC(charGuid, "New Bag %d", i)
-    end
-    if newBag(charGuid, "pouch", "empty", bagName) then
-        say(charGuid, LC(charGuid, "%s added. Use the Bag Rules inside it to set it up.", bagName))
-    end
+    local userId = Osi.GetReservedUserID(charGuid)
+    if userId then Net.Opened:SendToClient({ char = charGuid, open = true, making = true }, userId) end
 end
 
 -- bags whose registry entry got lost still have their rules on them

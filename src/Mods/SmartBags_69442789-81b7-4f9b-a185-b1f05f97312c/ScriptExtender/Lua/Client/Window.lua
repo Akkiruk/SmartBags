@@ -862,7 +862,9 @@ local function hostSettings(group)
         { "starter_bags", L("Give new characters starter bags") },
         { "starter_companions", L("Starter bags for companions too") },
         { "keep_taken_out", L("Leave things you take out of a bag loose"),
-            L("Off means they get sorted again when picked up, like anything else. Sort now always sorts them.") },
+            L("Off means they get sorted again when picked up, like anything else.") },
+        { "sort_kept", L("Sort now puts those away too"),
+            L("Turn this off to keep a torch or a potion loose even when you press Sort now.") },
         { "wares_lend", L("Take wares out of bags while trading"),
             L("So Sell All Wares can see them. Whatever you don't sell goes back in the bag after.") },
     }) do
@@ -1283,6 +1285,7 @@ Net.Opened:SetHandler(function(message)
     saveDraft(function()
         if message.char and message.char ~= state.char then state.char, state.bag = message.char, nil end
         if message.bag and message.bag ~= state.bag then state.bag, state.preview, state.rest = message.bag, nil, nil end
+        if message.making then startNew() end
         if isUp then refresh(message.bag) else showWindow(message.bag) end
     end)
 end)
