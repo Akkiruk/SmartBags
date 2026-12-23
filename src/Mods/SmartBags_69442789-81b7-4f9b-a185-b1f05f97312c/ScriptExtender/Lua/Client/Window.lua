@@ -754,20 +754,6 @@ local function drawEditor(editPane, tabPanel)
     manageBag(editPane, bagDraft, bagInfo)
 end
 
--- a name nobody picked yet: the defaults, in English or in this player's language
-local function isUntouched(name)
-    if name == "" or name == "Smart bag" or name == L("Smart bag") or name == "New Bag" or name == L("New Bag")
-        or name:match("^New Bag %d*$") then
-        return true
-    end
-    -- a carried pouch turned smart starts out with the pouch's own name
-    for _, style in ipairs(Presets.styles) do
-        if name:lower() == style.label:lower() or name:lower() == L(style.label):lower() then return true end
-    end
-    local pattern = L("New Bag %d"):gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0"):gsub("%%%%d", "%%d+")
-    return name:match("^" .. pattern .. "$") ~= nil
-end
-
 -- what a preset's button says when you hover it
 local function presetTip(preset)
     if preset.tip then return L(preset.tip) end
@@ -814,15 +800,8 @@ function presetPicker(editPane, bagDraft)
             bagDraft.take = Presets.copy(preset.take or {})
             bagDraft.skip = Presets.copy(preset.skip or {})
         end
-        -- a name that was only ever a preset's follows the new preset too
-        local follows = bagDraft.named == false
-        if bagDraft.named == nil then
-            follows = isUntouched(bagDraft.name)
-            for _, other in ipairs(allPresets()) do
-                if bagDraft.name == (other.label or L(other.name)) then follows = true end
-            end
-        end
-        if follows then bagDraft.name, bagDraft.named = preset.label or L(preset.name), false end
+        -- nil is a bag from before 1.0.25: could be the player's own name, so that stays
+        if bagDraft.named == false then bagDraft.name = preset.label or L(preset.name) end
         state.edit = nil
         state.fold.presets = false
         markChanged()
