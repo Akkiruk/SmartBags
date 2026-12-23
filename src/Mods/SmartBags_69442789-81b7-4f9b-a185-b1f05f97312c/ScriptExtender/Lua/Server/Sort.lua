@@ -271,7 +271,8 @@ local function moveItem(context, bagInfo, charGuid)
     end
     if context.f.fade and Ext.Mod.IsModLoaded(FADE) then
         -- Fade only marks items as done when they leave a character, and that can land after our AddedTo
-        Osi.DB_FED_ItemAlreadyRandomized(context.item)
+        -- 1.0.0.26 doesn't have this list anymore
+        pcall(function() Osi.DB_FED_ItemAlreadyRandomized(context.item) end)
     end
     context.e.Vars.SmartBags_Kept = nil
     -- the game drops the wares mark on every move, the player's own goes back on when it lands
