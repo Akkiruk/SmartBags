@@ -25,7 +25,7 @@ local RARITY = { Common = "Common", Uncommon = "Uncommon", Rare = "Rare", VeryRa
     Legendary = "Legendary", Unique = "Legendary", Divine = "Legendary", Sentinel = "Common" }
 
 local cache = {}
-local fadeOn
+local fadeOn, hasRarityList
 
 -- stats attributes depend on the modifier list, reading a missing one throws
 local function readStat(stat, fieldName)
@@ -168,11 +168,13 @@ local function buildInfo(itemGuid, itemEntity, templateId, statsId)
         itemInfo.weight = tonumber(readStat(statEntry, "Weight"))
     end
 
-    if fadeOn == nil then fadeOn = Ext.Mod.IsModLoaded(FADE) end
+    if fadeOn == nil then
+        fadeOn = Ext.Mod.IsModLoaded(FADE)
+        -- gone since Fade 1.0.0.26. A missing list isn't always nil, sometimes only reading it throws
+        hasRarityList = fadeOn and pcall(function() return Osi.DB_FED_ItemRarity:Get("", nil) end)
+    end
     if fadeOn and statsId then
-        -- gone since Fade 1.0.0.26
-        local fadeRarity = Osi.DB_FED_ItemRarity
-        itemInfo.fade = readStat(statEntry, "ModId") == FADE or (fadeRarity ~= nil and #(fadeRarity:Get(statsId, nil) or {}) > 0)
+        itemInfo.fade = readStat(statEntry, "ModId") == FADE or (hasRarityList and #Osi.DB_FED_ItemRarity:Get(statsId, nil) > 0)
     end
     return itemInfo
 end
