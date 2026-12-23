@@ -530,7 +530,13 @@ onRequest(Net.Smart, function(request, userId)
         if not canSmart(pickedGuid, carrier) then return { error = LU(userId, "that container can't be a smart bag") } end
         if bagCount(carrier) >= Sort.cap() then return { error = LU(userId, "Too many smart bags on that character") } end
         serial = serial + 1
-        local newData = Presets.clean({ name = Classify.name(pickedGuid), prio = 0, rules = {}, named = false })
+        local bagName, named = Classify.name(pickedGuid), nil
+        -- a plain pouch or backpack takes the preset's name later, a Bag of Holding keeps its own
+        for _, style in ipairs(Presets.styles) do
+            local plainName = Ext.Loca.GetTranslatedString(Ext.Template.GetTemplate(style.tpl).DisplayName.Handle.Handle)
+            if bagName == plainName then named = false end
+        end
+        local newData = Presets.clean({ name = bagName, prio = 0, rules = {}, named = named })
         newData.n = serial
         setBag(pickedGuid, newData)
         Rules.check({ pickedGuid }, {})
