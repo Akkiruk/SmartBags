@@ -1245,10 +1245,14 @@ else
 end
 
 -- Escape closes the window, and the game doesn't also open its menu. On with or without MCM.
+-- MCM closes its own, but the new bag form in the Bags tab has to go too
 Ext.Events.KeyInput:Subscribe(function(keyEvent)
     if keyEvent.Event ~= "KeyDown" or keyEvent.Repeat or tostring(keyEvent.Key) ~= "ESCAPE" then return end
-    if window and window.Open then
+    if state.making then
         state.making = nil
+        redraw()
+    end
+    if window and window.Open then
         saveDraft()
         window.Open = false
         pcall(function() keyEvent:PreventAction() end)
