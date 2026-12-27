@@ -1,7 +1,7 @@
 Classify = {}
 
 local FADE = "af330e86-7335-b20c-ce70-6df8539d4597"
-local GOLD = "1c3c9c74-34a1-4685-989e-410dc080be6f"
+Classify.GOLD = "1c3c9c74-34a1-4685-989e-410dc080be6f"
 
 local TAG = {
     key = "9851fa99-5538-432a-8e77-c90929a88974",
@@ -103,6 +103,7 @@ local function itemType(itemGuid, itemEntity, statEntry, bases, templateId)
     -- some junk (the ribcage) has an empty inventory without being a container, that's
     -- still junk. Whether something is inside is checked per item, see Classify.holds
     if Osi.IsContainer(itemGuid) == 1 then return "container" end
+    if bases._Gold or templateId == Classify.GOLD then return "gold" end
     local modList = statEntry and statEntry.ModifierList
     -- gear first: Fade's grimoire is a ring that inherits the BOOK tag
     if modList == "Weapon" or modList == "Armor" then
@@ -142,7 +143,6 @@ local function buildInfo(itemGuid, itemEntity, templateId, statsId)
     local statEntry = statsId and Ext.Stats.Get(statsId)
     local bases = statBases(statsId)
     local itemInfo = { tpl = templateId, stats = statsId }
-    itemInfo.gold = bases._Gold == true or templateId == GOLD
     itemInfo.type = itemType(itemGuid, itemEntity, statEntry, bases, templateId)
 
     if statEntry and statEntry.ModifierList == "Weapon" then

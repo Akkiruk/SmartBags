@@ -8,7 +8,7 @@ Presets.types = {
     { "arrow", N("Arrow"), N("Arrows") }, { "coating", N("Weapon coating"), N("Weapon coatings") },
     { "grenade", N("Grenade / throwable"), N("Grenades and throwables") },
     { "ingredient", N("Alchemy ingredient"), N("Alchemy ingredients") }, { "camp", N("Camp supplies / food"), N("Camp supplies and food") },
-    { "gem", N("Gem"), N("Gems") }, { "book", N("Book / note"), N("Books and notes") }, { "key", N("Key"), N("Keys") }, { "dye", N("Dye"), N("Dyes") },
+    { "gem", N("Gem"), N("Gems") }, { "gold", N("Gold"), N("Gold") }, { "book", N("Book / note"), N("Books and notes") }, { "key", N("Key"), N("Keys") }, { "dye", N("Dye"), N("Dyes") },
     { "tool", N("Tools / kits"), N("Tools and kits") }, { "weapon", N("Weapon"), N("Weapons") }, { "shield", N("Shield"), N("Shields") },
     { "armor", N("Armor"), N("Armor") }, { "clothes", N("Camp clothes / underwear"), N("Camp clothes and underwear") },
     { "jewelry", N("Ring / amulet"), N("Rings and amulets") }, { "instrument", N("Instrument"), N("Instruments") },
@@ -53,7 +53,8 @@ Presets.rarities = {
 -- say is how the window's rule sentences put it. A range has one for each shape it can take,
 -- "any" being the wide open one.
 Presets.fields = {
-    { id = "type", label = N("Kind of item"), kind = "set", opts = Presets.types },
+    { id = "type", label = N("Kind of item"), kind = "set", opts = Presets.types,
+        tip = N("Your gold only goes in a bag that has Gold ticked here. Anything leaves it alone.") },
     { id = "wgroup", label = N("Weapon kind"), kind = "set", opts = Presets.wgroups, say = N("that are %s") },
     { id = "simple", label = N("Simple or martial"), kind = "pick", opts = { { "simple", N("Simple") }, { "martial", N("Martial") } },
         phrase = { simple = N("(simple only)"), martial = N("(martial only)") },
@@ -158,6 +159,8 @@ Presets.list = {
     { id = "alchemy", name = N("Alchemy"), prio = 50, rules = { { type = setOf("ingredient") } },
         tip = N("The vanilla alchemy pouch grabs these first. Only useful if you don't carry one.") },
     { id = "valuables", name = N("Valuables"), prio = 40, rules = { gems, loot } },
+    { id = "gold", name = N("Gold"), prio = 50, rules = { { type = setOf("gold") } },
+        tip = N("Puts your gold in this bag. You can still pay with it, traders count what's in your bags too.") },
     { id = "bookskeys", name = N("Books & Keys"), prio = 50, rules = { { type = setOf("book,key") } },
         tip = N("The vanilla keychain still grabs keys first if you carry one.") },
     { id = "dyes", name = N("Dyes"), prio = 50, rules = { { type = setOf("dye") } } },

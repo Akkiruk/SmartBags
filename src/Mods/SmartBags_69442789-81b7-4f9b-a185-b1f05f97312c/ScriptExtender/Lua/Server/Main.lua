@@ -663,7 +663,7 @@ end
 
 local function onStarted(level)
     -- a trade cut off by a reload never sends TradeEnds
-    Sort.trading, Sort.held, Sort.queue, Sort.armed, Sort.tally = {}, {}, {}, {}, {}
+    Sort.trading, Sort.held, Sort.goldDue, Sort.queue, Sort.armed, Sort.tally = {}, {}, {}, {}, {}, {}
     loadReg()
     Camp.reset()
     compat = Ext.Mod.IsModLoaded(COMPAT)
@@ -733,6 +733,8 @@ end)
 
 -- items that just left a smart bag, in case MovedFromTo doesn't fire for a drag out
 local justOut = {}
+-- the same for gold, only AddedTo doesn't clear this one
+local goldOut = {}
 
 Ext.Osiris.RegisterListener("AddedTo", 3, "after", function(itemGuid, holder, addType)
     itemGuid, holder = uid(itemGuid), uid(holder)
@@ -792,15 +794,24 @@ Ext.Osiris.RegisterListener("RemovedFrom", 2, "after", function(itemGuid, holder
     itemGuid, holder = uid(itemGuid), uid(holder)
     if Sort.known[itemGuid] then Sort.dirty() end
     if Sort.known[holder] and not Rules.lending[itemGuid] and not Rules.is(itemGuid) and not Sort.ejected[itemGuid] then
-        justOut[itemGuid] = true
+        justOut[itemGuid], goldOut[itemGuid] = true, true
         -- if it went off to a trader or the floor, buying it back later shouldn't count
-        Ext.Timer.WaitFor(1000, function() justOut[itemGuid] = nil end)
+        Ext.Timer.WaitFor(1000, function() justOut[itemGuid], goldOut[itemGuid] = nil, nil end)
         Ext.Timer.WaitFor(100, function() Rules.sync(itemGuid) end)
     end
 end)
 
 Ext.Osiris.RegisterListener("TemplateAddedTo", 4, "after", function(template, itemGuid, holder, addType)
-    if uid(template) == Presets.RULES then Rules.arrived(uid(itemGuid), uid(holder)) end
+    template, itemGuid, holder = uid(template), uid(itemGuid), uid(holder)
+    if template == Presets.RULES then
+        Rules.arrived(itemGuid, holder)
+    elseif template == Classify.GOLD and Sort.party[holder] then
+        -- RemovedFrom can come in after this, and gold you just dragged out of a bag stays out.
+        -- Not at a trader, there it could be the change from paying out of the bag
+        Ext.Timer.WaitFor(200, function()
+            if Sort.trading[holder] or not goldOut[itemGuid] then Sort.gold(holder) end
+        end)
+    end
 end)
 
 Ext.Osiris.RegisterListener("TemplateRemovedFrom", 3, "after", function(template, itemGuid, holder)
@@ -836,6 +847,10 @@ Ext.Osiris.RegisterListener("TradeEnds", 2, "after", function(character, trader)
     Sort.held[charGuid] = nil
     if held and Sort.party[charGuid] then
         for itemGuid in pairs(held) do Sort.add(charGuid, itemGuid) end
+    end
+    if Sort.goldDue[charGuid] then
+        Sort.goldDue[charGuid] = nil
+        Sort.gold(charGuid)
     end
 end)
 

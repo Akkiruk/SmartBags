@@ -171,6 +171,8 @@ function Rules.ware(itemGuid, turnOn)
     local itemEntity = Ext.Entity.Get(itemGuid)
     local serverItem = itemEntity and itemEntity.ServerItem
     if not serverItem then return end
+    -- nobody wants to sell their gold
+    if turnOn and Classify.get(itemGuid).type == "gold" then turnOn = false end
     if turnOn then
         if Osi.IsContainer(itemGuid) == 1 or Classify.holds(itemEntity) or Rules.is(itemGuid) or isQuesty(itemGuid) then return end
         if serverItem.DontAddToHotbar and not itemEntity.Vars.SmartBags_Ware then return end

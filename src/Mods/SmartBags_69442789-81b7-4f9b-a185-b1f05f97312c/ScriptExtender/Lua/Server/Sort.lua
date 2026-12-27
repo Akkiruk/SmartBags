@@ -3,6 +3,7 @@ Sort = {
     party = {},
     trading = {},
     held = {},
+    goldDue = {},  -- characters who got gold during a trade
     queue = {},
     armed = {},
     tally = {},
@@ -131,6 +132,8 @@ local function isMatch(rule, context)
     -- their kind, the vanilla keychain takes story keys too and doors still open
     if context.story and rule.quest ~= "yes" and not ((itemInfo.type == "book" or itemInfo.type == "key") and rule.type and rule.type[itemInfo.type]) then return false end
     if itemInfo.type == "container" and not rule.name then return false end
+    -- "anything cheap" would swallow your whole purse, so Gold has to be picked as the kind
+    if itemInfo.type == "gold" and not (rule.type and rule.type.gold) then return false end
     if rule.quest then
         if context.quest == nil then context.quest = Classify.quest(context.item, itemInfo) end
         if context.quest ~= (rule.quest == "yes") then return false end
@@ -181,7 +184,7 @@ end
 
 local function isSpecial(context)
     if context.special == nil then
-        context.special = context.f.fade == true or context.e.Vars.SmartBags_Boss == true
+        context.special = context.f.fade == true or context.f.type ~= "gold" and context.e.Vars.SmartBags_Boss == true
     end
     return context.special
 end
@@ -250,9 +253,8 @@ function Sort.context(itemGuid, charGuid, force, from)
     -- alone so it can still be equipped, and so is the artefact, it's used too often to bury
     local isStory = Osi.IsStoryItem(itemGuid) == 1
     if isStory and (not itemInfo or WEAR[itemInfo.type] or STORY_SKIP[itemInfo.tpl]) then return nil end
-    -- gold in a bag may not count at traders or in dialogue checks
-    -- empty containers (crates people climb with) only go where a rule names them, see isMatch
-    if not itemInfo or itemInfo.gold or itemInfo.tpl == Presets.RULES or Classify.holds(itemEntity) then return nil end
+    -- gold and empty containers (crates people climb with) only go where a rule names them, see isMatch
+    if not itemInfo or itemInfo.tpl == Presets.RULES or Classify.holds(itemEntity) then return nil end
     if itemEntity.Vars.SmartBags_Kept and Sort.setting("keep_taken_out") and not (force and Sort.setting("sort_kept")) then return nil end
     if Osi.IsTagged(itemGuid, Classify.TRANSMOG) == 1 then return nil end
     -- True Transmog swaps gear for a fresh copy of itself, that copy isn't new loot
@@ -335,8 +337,9 @@ local function flush(charGuid)
                 if bagInfo and bagInfo.id ~= from and moveItem(context, bagInfo, charGuid) then
                     tally.total = tally.total + 1
                     tally.bags[bagInfo.d.name] = (tally.bags[bagInfo.d.name] or 0) + 1
-                elseif context and from and not bagInfo then
-                    -- its bag doesn't take it anymore and no other bag does either. Not taken out by hand
+                elseif context and from and not bagInfo and context.f.type ~= "gold" then
+                    -- its bag doesn't take it anymore and no other bag does either. Not taken out by hand.
+                    -- Gold stays, people kept it in a bag by hand before a rule could
                     Sort.ejected[itemGuid] = true
                     Ext.Timer.WaitFor(1500, function() Sort.ejected[itemGuid] = nil end)
                     Osi.ToInventory(itemGuid, charGuid, Osi.GetStackAmount(itemGuid) or 1, 0, 0)
@@ -371,6 +374,23 @@ function Sort.add(charGuid, itemGuid)
     queue[itemGuid] = queue[itemGuid] or true
     Sort.queue[charGuid] = queue
     Sort.arm(charGuid)
+end
+
+-- new gold melts into the stack that's already loose, so that one goes along, even when it was
+-- taken out by hand a while ago
+function Sort.gold(charGuid)
+    if Sort.trading[charGuid] then
+        Sort.goldDue[charGuid] = true
+        return
+    end
+    if not Sort.setting("enabled") or not Sort.setting("sort_on_pickup") or #bagsOf(charGuid) == 0 then return end
+    for _, itemGuid in ipairs(Sort.loose(charGuid)) do
+        local itemInfo, itemEntity = Classify.get(itemGuid)
+        if itemInfo and itemInfo.type == "gold" then
+            itemEntity.Vars.SmartBags_Kept = nil
+            Sort.add(charGuid, itemGuid)
+        end
+    end
 end
 
 function Sort.now(charGuid)
