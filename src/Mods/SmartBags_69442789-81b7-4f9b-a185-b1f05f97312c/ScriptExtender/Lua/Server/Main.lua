@@ -461,19 +461,9 @@ local function swapBag(oldGuid, newGuid, bagData, holder)
     Ext.Timer.WaitFor(1000, retry)
 end
 
--- on any of that player's characters, or in their camp chest
-local function hasBag(ownerId, bagData)
-    local holders = {}
-    for member in pairs(Sort.party) do
-        if Osi.GetReservedUserID(member) == ownerId then holders[#holders + 1] = member end
-    end
-    for chestGuid, chestOwner in pairs(Camp.chests()) do
-        if chestOwner == ownerId then holders[#holders + 1] = chestGuid end
-    end
-    for _, holder in ipairs(holders) do
-        for _, bagInfo in ipairs(Sort.allBags(holder)) do
-            if Presets.sameBag(Presets.clean(bagInfo.d), bagData) then return true end
-        end
+local function hasBag(holder, bagData)
+    for _, bagInfo in ipairs(Sort.allBags(holder)) do
+        if Presets.sameBag(Presets.clean(bagInfo.d), bagData) then return true end
     end
     return false
 end
@@ -484,7 +474,7 @@ onRequest(Net.Share, function(request, userId)
         local targetGuid, bagData = uid(request.to), Presets.clean(request.data)
         if not canEdit(userId, targetGuid) then return { error = LU(userId, "not your character") } end
         if not bagData then return { error = LU(userId, "bad bag data") } end
-        if hasBag(Osi.GetReservedUserID(targetGuid), bagData) then return { result = "there" } end
+        if hasBag(targetGuid, bagData) then return { result = "there" } end
         if bagCount(targetGuid) >= Sort.cap() then return { result = "full" } end
         -- only our own looks, or a made up file could spawn any item in the game
         local native = Presets.native[request.native]

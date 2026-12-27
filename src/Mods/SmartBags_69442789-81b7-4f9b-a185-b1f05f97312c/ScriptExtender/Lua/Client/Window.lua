@@ -1005,33 +1005,27 @@ function newBagForm(editPane)
     end
 end
 
-local function savedBags()
+-- one entry per character: { name, bags }
+local function savedSets()
     local ok, saved = pcall(Ext.Json.Parse, Ext.IO.LoadFile(BAG_FILE) or "")
-    return ok and type(saved) == "table" and saved.bags or {}
+    return ok and type(saved) == "table" and saved.sets or {}
 end
 
--- everything on your own characters and in your camp chest, oldest first. Starter bags are the same
--- on everyone, those only count once
-local function ownBags()
-    local found, list = {}, {}
-    for _, charInfo in ipairs(state.chars) do
-        for _, bagInfo in ipairs(charInfo.mine and charInfo.bags or {}) do found[#found + 1] = bagInfo end
+-- oldest first
+local function bagSet(charInfo)
+    local list = {}
+    for _, bagInfo in ipairs(charInfo.bags) do
+        local entry = Presets.clean(bagInfo.data)
+        entry.n, entry.style, entry.native = bagInfo.data.n or 0, bagInfo.style, bagInfo.native
+        list[#list + 1] = entry
     end
-    table.sort(found, function(first, second) return (first.data.n or 0) < (second.data.n or 0) end)
-    for _, bagInfo in ipairs(found) do
-        local entry, isDouble = Presets.clean(bagInfo.data), false
-        for _, other in ipairs(list) do isDouble = isDouble or Presets.sameBag(entry, other) end
-        if not isDouble then
-            entry.n, entry.style, entry.native = nil, bagInfo.style, bagInfo.native
-            list[#list + 1] = entry
-        end
-    end
-    return list
+    table.sort(list, function(first, second) return first.n < second.n end)
+    for _, entry in ipairs(list) do entry.n = nil end
+    return { name = charInfo.name, bags = list }
 end
 
-local function loadBags(charInfo)
+local function loadBags(charInfo, bags)
     if state.loading then return end
-    local bags = savedBags()
     local counts = { added = 0, there = 0, full = 0 }
     -- one at a time, all of them together could be too big for a net message
     local function loadNext(i)
@@ -1071,39 +1065,55 @@ local function loadBags(charInfo)
     saveDraft(function() loadNext(1) end)
 end
 
-local function savedText(count)
-    if count == 0 then return L("Nothing saved yet.") end
-    return count == 1 and L("1 bag is saved on this PC.") or L("%d bags are saved on this PC.", count)
+local function setNames(sets)
+    local names = {}
+    for i, set in ipairs(sets) do names[i] = string.format("%s (%d)", set.name, #set.bags) end
+    return names
+end
+
+local function savedText(sets)
+    if #sets == 0 then return L("Nothing saved yet.") end
+    return L("Saved on this PC: %s", table.concat(setNames(sets), ", "))
 end
 
 local function bagFile(group, charInfo)
     group:AddDummy(0, 10)
     group:AddSeparator()
     addNote(group, L("Want these bags in another campaign? Save them here, then open this window in the other campaign and load them. Names, rules and looks come along, the items inside stay here."))
-    local savedCount = #savedBags()
+    local sets = savedSets()
     local saveButton = group:AddButton(L("Save my bags"))
-    addTooltip(saveButton, L("Saves the bags of all your characters to a file on this PC. The bags themselves don't change."))
-    saveButton.Disabled = state.loading or #ownBags() == 0
+    addTooltip(saveButton, L("Saves the bags of %s to a file on this PC. The bags themselves don't change.", charInfo.name))
+    saveButton.Disabled = state.loading or #charInfo.bags == 0
+    local picker
+    if #sets > 1 then
+        picker = group:AddCombo("##savedsets")
+        picker.Options = setNames(sets)
+        picker.SelectedIndex = 0
+        for i, set in ipairs(sets) do if set.name == charInfo.name then picker.SelectedIndex = i - 1 end end
+        addTooltip(picker, L("Whose bags to load"))
+    end
     local loadButton = group:AddButton(L("Load my bags"))
     addTooltip(loadButton, L("Gives %s new bags with the saved names, rules and looks. The bags you already have don't change.", charInfo.name))
-    loadButton.Disabled = state.loading or savedCount == 0
-    loadButton.OnClick = function() loadBags(charInfo) end
+    loadButton.Disabled = state.loading or #sets == 0
+    loadButton.OnClick = function() loadBags(charInfo, sets[picker and picker.SelectedIndex + 1 or 1].bags) end
 
-    local info = addNote(group, state.fileText or savedText(savedCount))
+    local info = addNote(group, state.fileText or savedText(sets))
     if state.fileText then info:SetColor("Text", GREEN) end
     -- easy to click by mistake in the new campaign, that would wipe what you came to load
-    local sure = savedCount == 0
+    local place = #sets + 1
+    for i, set in ipairs(sets) do if set.name == charInfo.name then place = i end end
+    local sure = place > #sets
     saveButton.OnClick = function()
         if not sure then
             sure = true
-            info.Label = savedText(savedCount) .. " " .. L("Click Save my bags again to replace that with the bags you have now.")
+            info.Label = L("Click Save my bags again to replace what's saved for %s.", charInfo.name)
             info:SetColor("Text", RED)
             return
         end
         saveDraft(function()
-            local bags = ownBags()
-            Ext.IO.SaveFile(BAG_FILE, Ext.Json.Stringify({ v = 1, bags = bags }))
-            state.fileText = savedText(#bags) .. " " .. L("Now load your other campaign, open this window there and click Load my bags.")
+            sets[place] = bagSet(currentChar() or charInfo)
+            Ext.IO.SaveFile(BAG_FILE, Ext.Json.Stringify({ v = 1, sets = sets }))
+            state.fileText = savedText(sets) .. ". " .. L("Now load your other campaign, open this window there and click Load my bags.")
             redraw(true)
         end)
     end
