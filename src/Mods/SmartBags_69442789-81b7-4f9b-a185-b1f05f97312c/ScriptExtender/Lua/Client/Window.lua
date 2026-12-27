@@ -1,4 +1,6 @@
 local CFG = "SmartBags/client.json"
+-- json too, but modpack makers ship every .json in this folder and these bags are personal
+local BAG_FILE = "SmartBags/my_bags.txt"
 
 local state = {
     chars = {},
@@ -1003,6 +1005,110 @@ function newBagForm(editPane)
     end
 end
 
+local function savedBags()
+    local ok, saved = pcall(Ext.Json.Parse, Ext.IO.LoadFile(BAG_FILE) or "")
+    return ok and type(saved) == "table" and saved.bags or {}
+end
+
+-- everything on your own characters and in your camp chest, oldest first. Starter bags are the same
+-- on everyone, those only count once
+local function ownBags()
+    local found, list = {}, {}
+    for _, charInfo in ipairs(state.chars) do
+        for _, bagInfo in ipairs(charInfo.mine and charInfo.bags or {}) do found[#found + 1] = bagInfo end
+    end
+    table.sort(found, function(first, second) return (first.data.n or 0) < (second.data.n or 0) end)
+    for _, bagInfo in ipairs(found) do
+        local entry, isDouble = Presets.clean(bagInfo.data), false
+        for _, other in ipairs(list) do isDouble = isDouble or Presets.sameBag(entry, other) end
+        if not isDouble then
+            entry.n, entry.style, entry.native = nil, bagInfo.style, bagInfo.native
+            list[#list + 1] = entry
+        end
+    end
+    return list
+end
+
+local function loadBags(charInfo)
+    if state.loading then return end
+    local bags = savedBags()
+    local counts = { added = 0, there = 0, full = 0 }
+    -- one at a time, all of them together could be too big for a net message
+    local function loadNext(i)
+        local entry = bags[i]
+        if entry then
+            askServer("Share", { op = "load", to = charInfo.id, data = entry, style = entry.style, native = entry.native }, function(response)
+                if response.result then
+                    counts[response.result] = counts[response.result] + 1
+                    return loadNext(i + 1)
+                end
+                state.loading = nil
+                refresh()
+            end)
+            return
+        end
+        local lines = {}
+        if counts.there == #bags then
+            lines[1] = L("You already have every saved bag (%d), so nothing was added.", #bags)
+        else
+            if counts.added == 1 then
+                lines[1] = L("Added 1 bag to %s.", charInfo.name)
+            elseif counts.added > 1 then
+                lines[1] = L("Added %d bags to %s.", counts.added, charInfo.name)
+            end
+            if counts.there > 0 then lines[#lines + 1] = L("You already had %d of the saved bags.", counts.there) end
+            if counts.full > 0 then
+                lines[#lines + 1] = L("%d of them didn't fit, because %s can't carry more smart bags. Pick another character and click Load my bags again.",
+                    counts.full, charInfo.name)
+            end
+        end
+        state.loading, state.fileText = nil, table.concat(lines, " ")
+        -- the last ones take a moment to land
+        Ext.Timer.WaitFor(500, function() refresh() end)
+    end
+    state.loading = true
+    redraw(true)
+    saveDraft(function() loadNext(1) end)
+end
+
+local function savedText(count)
+    if count == 0 then return L("Nothing saved yet.") end
+    return count == 1 and L("1 bag is saved on this PC.") or L("%d bags are saved on this PC.", count)
+end
+
+local function bagFile(group, charInfo)
+    group:AddDummy(0, 10)
+    group:AddSeparator()
+    addNote(group, L("Want these bags in another campaign? Save them here, then open this window in the other campaign and load them. Names, rules and looks come along, the items inside stay here."))
+    local savedCount = #savedBags()
+    local saveButton = group:AddButton(L("Save my bags"))
+    addTooltip(saveButton, L("Saves the bags of all your characters to a file on this PC. The bags themselves don't change."))
+    saveButton.Disabled = state.loading or #ownBags() == 0
+    local loadButton = group:AddButton(L("Load my bags"))
+    addTooltip(loadButton, L("Gives %s new bags with the saved names, rules and looks. The bags you already have don't change.", charInfo.name))
+    loadButton.Disabled = state.loading or savedCount == 0
+    loadButton.OnClick = function() loadBags(charInfo) end
+
+    local info = addNote(group, state.fileText or savedText(savedCount))
+    if state.fileText then info:SetColor("Text", GREEN) end
+    -- easy to click by mistake in the new campaign, that would wipe what you came to load
+    local sure = savedCount == 0
+    saveButton.OnClick = function()
+        if not sure then
+            sure = true
+            info.Label = savedText(savedCount) .. " " .. L("Click Save my bags again to replace that with the bags you have now.")
+            info:SetColor("Text", RED)
+            return
+        end
+        saveDraft(function()
+            local bags = ownBags()
+            Ext.IO.SaveFile(BAG_FILE, Ext.Json.Stringify({ v = 1, bags = bags }))
+            state.fileText = savedText(#bags) .. " " .. L("Now load your other campaign, open this window there and click Load my bags.")
+            redraw(true)
+        end)
+    end
+end
+
 local function bagList(group)
     local charInfo = currentChar()
     if not charInfo then
@@ -1053,6 +1159,7 @@ local function bagList(group)
             askServer("Kept", { char = charInfo.id, clear = true }, function() refresh() end)
         end
     end
+    bagFile(group, charInfo)
 end
 
 function render(leftOnly)
@@ -1308,6 +1415,7 @@ Ext.Events.GameStateChanged:Subscribe(function(stateEvent)
     elseif toState == "Menu" or toState == "UnloadSession" or toState == "LoadSession" then
         ready = false
         state.chars, state.char, state.bag, state.draft, state.draftOf, state.dirty, state.edit, state.making = {}, nil, nil, nil, nil, false, nil, nil
+        state.loading, state.fileText = nil, nil
     end
 end)
 

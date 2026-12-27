@@ -142,7 +142,7 @@ local function newBag(charGuid, styleId, preset, bagName, native, templateId, na
     serial = serial + 1
     -- a built-in preset's name is English, the bag gets it in its owner's language once
     if not bagName then bagName = Presets.byId[source.id] == source and LC(charGuid, source.name) or source.name end
-    local bagData = Presets.clean({ name = bagName, prio = source.prio, wares = source.wares, special = source.special,
+    local bagData = Presets.clean({ name = bagName, on = source.on, prio = source.prio, wares = source.wares, special = source.special,
         rules = Presets.copy(source.rules), block = Presets.copy(source.block or {}),
         take = Presets.copy(source.take or {}), skip = Presets.copy(source.skip or {}) })
     bagData.n = serial
@@ -278,6 +278,20 @@ onRequest(Net.Names, function(request, userId)
     return nameList()
 end)
 
+local function bagRows(holder)
+    local rows = {}
+    for _, bagInfo in ipairs(Sort.allBags(holder)) do
+        local count = 0
+        for _, itemGuid in ipairs(Sort.itemsIn(bagInfo.id)) do
+            if not Rules.is(itemGuid) then count = count + 1 end
+        end
+        local templateId = templateOf(bagInfo.id) or ""
+        rows[#rows + 1] = { id = bagInfo.id, data = bagInfo.d, count = count,
+            native = Presets.nativeByTpl[templateId], style = Presets.styleByTpl[templateId] }
+    end
+    return rows
+end
+
 onRequest(Net.List, function(request, userId)
     if request.mute ~= nil then Sort.muted[userId] = request.mute == true end
     fixNames(true)
@@ -289,19 +303,11 @@ onRequest(Net.List, function(request, userId)
     table.sort(members)
     for _, charGuid in ipairs(members) do
         if canEdit(userId, charGuid) then
-            local bags = {}
-            for _, bagInfo in ipairs(Sort.allBags(charGuid)) do
-                local count = 0
-                for _, itemGuid in ipairs(Sort.itemsIn(bagInfo.id)) do
-                    if not Rules.is(itemGuid) then count = count + 1 end
-                end
-                bags[#bags + 1] = { id = bagInfo.id, data = bagInfo.d, count = count, native = Presets.nativeByTpl[templateOf(bagInfo.id) or ""] }
-            end
             chars[#chars + 1] = {
                 id = charGuid,
                 name = Classify.name(charGuid),
                 mine = Osi.GetReservedUserID(charGuid) == userId,
-                bags = bags,
+                bags = bagRows(charGuid),
                 plain = charGuid == wanted and plainBags(charGuid) or nil,
                 kept = charGuid == wanted and Sort.setting("keep_taken_out") and #keptItems(charGuid) or nil,
             }
@@ -314,14 +320,7 @@ onRequest(Net.List, function(request, userId)
     end
     table.sort(chests)
     for _, chestGuid in ipairs(chests) do
-        local bags = {}
-        for _, bagInfo in ipairs(Sort.allBags(chestGuid)) do
-            local count = 0
-            for _, itemGuid in ipairs(Sort.itemsIn(bagInfo.id)) do
-                if not Rules.is(itemGuid) then count = count + 1 end
-            end
-            bags[#bags + 1] = { id = bagInfo.id, data = bagInfo.d, count = count, native = Presets.nativeByTpl[templateOf(bagInfo.id) or ""] }
-        end
+        local bags = bagRows(chestGuid)
         if #bags > 0 then
             local ownerId = Camp.chests()[chestGuid]
             local chestName = LU(userId, "Camp chest")
@@ -462,8 +461,38 @@ local function swapBag(oldGuid, newGuid, bagData, holder)
     Ext.Timer.WaitFor(1000, retry)
 end
 
--- copy a bag to someone else, or keep its setup as a preset
+-- on any of that player's characters, or in their camp chest
+local function hasBag(ownerId, bagData)
+    local holders = {}
+    for member in pairs(Sort.party) do
+        if Osi.GetReservedUserID(member) == ownerId then holders[#holders + 1] = member end
+    end
+    for chestGuid, chestOwner in pairs(Camp.chests()) do
+        if chestOwner == ownerId then holders[#holders + 1] = chestGuid end
+    end
+    for _, holder in ipairs(holders) do
+        for _, bagInfo in ipairs(Sort.allBags(holder)) do
+            if Presets.sameBag(Presets.clean(bagInfo.d), bagData) then return true end
+        end
+    end
+    return false
+end
+
+-- copy a bag to someone else, make one from a player's file, or keep its setup as a preset
 onRequest(Net.Share, function(request, userId)
+    if request.op == "load" then
+        local targetGuid, bagData = uid(request.to), Presets.clean(request.data)
+        if not canEdit(userId, targetGuid) then return { error = LU(userId, "not your character") } end
+        if not bagData then return { error = LU(userId, "bad bag data") } end
+        if hasBag(Osi.GetReservedUserID(targetGuid), bagData) then return { result = "there" } end
+        if bagCount(targetGuid) >= Sort.cap() then return { result = "full" } end
+        -- only our own looks, or a made up file could spawn any item in the game
+        local native = Presets.native[request.native]
+        if not newBag(targetGuid, request.style, bagData, bagData.name, false, native and native.tpl) then
+            return { error = LU(userId, "couldn't spawn the bag") }
+        end
+        return { result = "added" }
+    end
     if request.op == "unpreset" then
         for i, preset in ipairs(Sort.mine) do
             if preset.id == request.id then

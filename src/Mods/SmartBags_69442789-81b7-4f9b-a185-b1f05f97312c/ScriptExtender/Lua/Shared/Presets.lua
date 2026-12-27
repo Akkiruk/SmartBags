@@ -54,7 +54,7 @@ Presets.rarities = {
 -- "any" being the wide open one.
 Presets.fields = {
     { id = "type", label = N("Kind of item"), kind = "set", opts = Presets.types,
-        tip = N("Your gold only goes in a bag that has Gold ticked here. Anything leaves it alone.") },
+        tip = N("Gold only goes in a bag with Gold ticked here. Ticking Anything isn't enough.") },
     { id = "wgroup", label = N("Weapon kind"), kind = "set", opts = Presets.wgroups, say = N("that are %s") },
     { id = "simple", label = N("Simple or martial"), kind = "pick", opts = { { "simple", N("Simple") }, { "martial", N("Martial") } },
         phrase = { simple = N("(simple only)"), martial = N("(martial only)") },
@@ -105,8 +105,11 @@ Presets.styles = {
     { id = "backpack", label = N("Backpack"), tpl = "47805d79-88f1-4933-86eb-f78f67cbc33f" },
     { id = "backpack2", label = N("Backpack 2"), tpl = "56427fbf-a074-45eb-9e98-81ef6e377a2c" },
 }
-Presets.styleById = {}
-for _, style in ipairs(Presets.styles) do Presets.styleById[style.id] = style end
+Presets.styleById, Presets.styleByTpl = {}, {}
+for _, style in ipairs(Presets.styles) do
+    Presets.styleById[style.id] = style
+    Presets.styleByTpl[style.tpl] = style.id
+end
 
 -- Our own templates (RootTemplates/_merged.lsf). Saves point at these, never change the ids.
 Presets.RULES = "77f98c37-afe8-4c00-83d8-fa8438fb486f"
@@ -265,7 +268,8 @@ end
 local function cleanNumber(rawValue, lowest, highest, float)
     rawValue = tonumber(rawValue)
     if not rawValue or rawValue ~= rawValue then return nil end
-    if not float then rawValue = math.floor(rawValue) end
+    -- 2 and 2.0 print differently, and sameBag compares what's printed
+    rawValue = float and rawValue + 0.0 or math.floor(rawValue)
     return math.max(lowest, math.min(highest, rawValue))
 end
 
@@ -346,6 +350,15 @@ function Presets.clean(rawData)
         end
     end
     return result
+end
+
+-- same name and same rules, whatever it looks like. Both need to be cleaned first
+function Presets.sameBag(bagData, other)
+    for _, key in ipairs({ "name", "prio", "wares", "special" }) do
+        if bagData[key] ~= other[key] then return false end
+    end
+    return canonical(bagData.rules) == canonical(other.rules) and canonical(bagData.block) == canonical(other.block)
+        and canonical({ bagData.take, bagData.skip }) == canonical({ other.take, other.skip })
 end
 
 function Presets.copy(source)
