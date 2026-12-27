@@ -212,7 +212,7 @@ local function keptItems(charGuid)
     local result = {}
     for _, itemGuid in ipairs(Sort.loose(charGuid)) do
         local itemEntity = Ext.Entity.Get(itemGuid)
-        if itemEntity and itemEntity.Vars.SmartBags_Kept then result[#result + 1] = itemEntity end
+        if itemEntity and Sort.isKept(itemEntity, charGuid) then result[#result + 1] = itemEntity end
     end
     return result
 end
@@ -586,7 +586,7 @@ onRequest(Net.Smart, function(request, userId)
     for _, itemGuid in ipairs(Sort.itemsIn(bagGuid)) do
         local itemEntity = Ext.Entity.Get(itemGuid)
         if itemEntity then
-            itemEntity.Vars.SmartBags_Kept = true
+            itemEntity.Vars.SmartBags_Kept = charGuid
             Osi.ToInventory(itemGuid, charGuid, Osi.GetStackAmount(itemGuid) or 1, 0, 0)
         end
     end
@@ -749,7 +749,8 @@ Ext.Osiris.RegisterListener("CharacterLeftParty", 1, "after", function(character
     if loaded then refreshParty() end
 end)
 
--- items that just left a smart bag, in case MovedFromTo doesn't fire for a drag out
+-- items that just left a smart bag, in case MovedFromTo doesn't fire for a drag out. The value is
+-- who carries that bag, or true for one in a camp chest or on the ground
 local justOut = {}
 -- the same for gold, only AddedTo doesn't clear this one
 local goldOut = {}
@@ -775,9 +776,12 @@ Ext.Osiris.RegisterListener("AddedTo", 3, "after", function(itemGuid, holder, ad
     end
     if Sort.known[holder] then
         local itemEntity = Ext.Entity.Get(itemGuid)
-        if itemEntity and itemEntity.Vars.SmartBags_Marked then
-            itemEntity.Vars.SmartBags_Marked = nil
-            Rules.mark(itemGuid)
+        if itemEntity then
+            itemEntity.Vars.SmartBags_Kept = nil
+            if itemEntity.Vars.SmartBags_Marked then
+                itemEntity.Vars.SmartBags_Marked = nil
+                Rules.mark(itemGuid)
+            end
         end
         local bagData = Sort.bagData(holder)
         if bagData and bagData.wares then Rules.ware(itemGuid, true) end
@@ -787,16 +791,16 @@ Ext.Osiris.RegisterListener("AddedTo", 3, "after", function(itemGuid, holder, ad
         -- taken out of a bag by hand and dropped in the chest, leave it be
         if wasOut then
             local itemEntity = Ext.Entity.Get(itemGuid)
-            if itemEntity then itemEntity.Vars.SmartBags_Kept = true end
+            if itemEntity then itemEntity.Vars.SmartBags_Kept = wasOut == true and holder or wasOut end
         elseif Sort.setting("enabled") and Sort.setting("sort_on_pickup") then
             Camp.add(holder, itemGuid)
         end
         return
     end
     if not Sort.party[holder] then return end
-    if wasOut then
+    if wasOut == true or wasOut == holder then
         local itemEntity = Ext.Entity.Get(itemGuid)
-        if itemEntity then itemEntity.Vars.SmartBags_Kept = true end
+        if itemEntity then itemEntity.Vars.SmartBags_Kept = holder end
         return
     end
     if not Sort.setting("enabled") or not Sort.setting("sort_on_pickup") then return end
@@ -812,10 +816,15 @@ Ext.Osiris.RegisterListener("RemovedFrom", 2, "after", function(itemGuid, holder
     itemGuid, holder = uid(itemGuid), uid(holder)
     if Sort.known[itemGuid] then Sort.dirty() end
     if Sort.known[holder] and not Rules.lending[itemGuid] and not Rules.is(itemGuid) and not Sort.ejected[itemGuid] then
-        justOut[itemGuid], goldOut[itemGuid] = true, true
+        local carrier = Sort.carrier(holder) or true
+        justOut[itemGuid], goldOut[itemGuid] = carrier, carrier
         -- if it went off to a trader or the floor, buying it back later shouldn't count
         Ext.Timer.WaitFor(1000, function() justOut[itemGuid], goldOut[itemGuid] = nil, nil end)
         Ext.Timer.WaitFor(100, function() Rules.sync(itemGuid) end)
+    elseif Sort.party[holder] then
+        -- an old mark doesn't say whose it is, now we know
+        local itemEntity = Ext.Entity.Get(itemGuid)
+        if itemEntity and itemEntity.Vars.SmartBags_Kept == true then itemEntity.Vars.SmartBags_Kept = holder end
     end
 end)
 
@@ -827,7 +836,7 @@ Ext.Osiris.RegisterListener("TemplateAddedTo", 4, "after", function(template, it
         -- RemovedFrom can come in after this, and gold you just dragged out of a bag stays out.
         -- Not at a trader, there it could be the change from paying out of the bag
         Ext.Timer.WaitFor(200, function()
-            if Sort.trading[holder] or not goldOut[itemGuid] then Sort.gold(holder) end
+            if Sort.trading[holder] or goldOut[itemGuid] ~= true and goldOut[itemGuid] ~= holder then Sort.gold(holder) end
         end)
     end
 end)
@@ -838,15 +847,10 @@ end)
 
 Ext.Osiris.RegisterListener("MovedFromTo", 4, "after", function(itemGuid, source, target, isTrade)
     itemGuid, source, target = uid(itemGuid), uid(source), uid(target)
-    if Rules.lending[itemGuid] or not (Sort.known[source] or Sort.known[target]) then return end
-    local itemEntity = itemGuid and Ext.Entity.Get(itemGuid)
-    if not itemEntity then return end
-    if Sort.known[source] and Sort.party[target] and not Sort.ejected[itemGuid] then
-        -- taken out of a smart bag by hand, leave it loose from now on
-        itemEntity.Vars.SmartBags_Kept = true
-    elseif Sort.known[target] and itemEntity.Vars.SmartBags_Kept then
-        itemEntity.Vars.SmartBags_Kept = nil
-    end
+    if Rules.lending[itemGuid] or Sort.ejected[itemGuid] or not Sort.known[source] or not Sort.party[target] then return end
+    -- taken out of a smart bag by hand, leave it loose from now on, unless it went straight to someone else
+    local itemEntity = Ext.Entity.Get(itemGuid)
+    if itemEntity and (Sort.carrier(source) or target) == target then itemEntity.Vars.SmartBags_Kept = target end
 end)
 
 -- a trader takes gold from everyone the player brought along

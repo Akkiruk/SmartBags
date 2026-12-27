@@ -245,6 +245,13 @@ local STORY_SKIP = {
     ["04838ed0-5989-4dc3-a9f8-f76402371a8f"] = true, -- Moonlantern with the pixie
 }
 
+-- taken out by hand stays out for the one who took it, for anyone else it's a fresh pickup.
+-- A camp chest leaves all of those alone. Before 1.0.28 the mark was just true
+function Sort.isKept(itemEntity, holder)
+    local keptBy = itemEntity.Vars.SmartBags_Kept
+    return keptBy == true or keptBy == holder or keptBy ~= nil and Camp.chests()[holder] ~= nil
+end
+
 function Sort.context(itemGuid, charGuid, force, from)
     if Sort.known[itemGuid] or Rules.lending[itemGuid] or Osi.IsItem(itemGuid) ~= 1 then return nil end
     if uid(Osi.GetDirectInventoryOwner(itemGuid)) ~= (from or charGuid) then return nil end
@@ -256,7 +263,7 @@ function Sort.context(itemGuid, charGuid, force, from)
     if isStory and (not itemInfo or WEAR[itemInfo.type] or STORY_SKIP[itemInfo.tpl]) then return nil end
     -- gold and empty containers (crates people climb with) only go where a rule names them, see isMatch
     if not itemInfo or itemInfo.tpl == Presets.RULES or Classify.holds(itemEntity) then return nil end
-    if itemEntity.Vars.SmartBags_Kept and Sort.setting("keep_taken_out") and not (force and Sort.setting("sort_kept")) then return nil end
+    if Sort.isKept(itemEntity, charGuid) and Sort.setting("keep_taken_out") and not (force and Sort.setting("sort_kept")) then return nil end
     if Osi.IsTagged(itemGuid, Classify.TRANSMOG) == 1 then return nil end
     -- True Transmog swaps gear for a fresh copy of itself, that copy isn't new loot
     local transmog = Mods.TrueTransmog and Mods.TrueTransmog.Make
