@@ -379,7 +379,8 @@ end
 -- new gold melts into the stack that's already loose, so that one goes along, even when it was
 -- taken out by hand a while ago
 function Sort.gold(charGuid)
-    if Sort.trading[charGuid] then
+    local charEntity = Ext.Entity.Get(charGuid)
+    if Sort.trading[charGuid] or charEntity and charEntity.Vars.SmartBags_LentGold then
         Sort.goldDue[charGuid] = true
         return
     end

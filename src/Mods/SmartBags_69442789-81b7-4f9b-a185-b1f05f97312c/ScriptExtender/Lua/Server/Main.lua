@@ -693,8 +693,11 @@ local function onStarted(level)
     if not MCM and Ext.Mod.IsModLoaded(MCM_ID) then
         Ext.Utils.PrintWarning("[SmartBags] MCM loads after Smart Bags, so its Smart Bags settings won't apply. Move MCM above it.")
     end
-    -- wares lent out for a trade that got cut off by the reload
-    for member in pairs(Sort.party) do Rules.giveBack(member) end
+    -- wares and gold lent out for a trade that got cut off by the reload
+    for member in pairs(Sort.party) do
+        Rules.giveBack(member)
+        Rules.goldBack(member)
+    end
     if level:find("^SYS_CC") then return end
     local chars = {}
     for member in pairs(Sort.party) do
@@ -820,7 +823,7 @@ Ext.Osiris.RegisterListener("TemplateAddedTo", 4, "after", function(template, it
     template, itemGuid, holder = uid(template), uid(itemGuid), uid(holder)
     if template == Presets.RULES then
         Rules.arrived(itemGuid, holder)
-    elseif template == Classify.GOLD and Sort.party[holder] then
+    elseif template == Classify.GOLD and Sort.party[holder] and not Rules.goldMoves[holder] then
         -- RemovedFrom can come in after this, and gold you just dragged out of a bag stays out.
         -- Not at a trader, there it could be the change from paying out of the bag
         Ext.Timer.WaitFor(200, function()
@@ -851,6 +854,11 @@ Ext.Osiris.RegisterListener("RequestTrade", 4, "after", function(character, trad
     if Sort.party[charGuid] then
         Sort.trading[charGuid] = true
         Rules.lend(charGuid)
+        -- the trader takes gold from everyone this player brought along
+        local userId = Osi.GetReservedUserID(charGuid)
+        for member in pairs(Sort.party) do
+            if Osi.GetReservedUserID(member) == userId then Rules.lendGold(member) end
+        end
     end
 end)
 
@@ -863,9 +871,13 @@ Ext.Osiris.RegisterListener("TradeEnds", 2, "after", function(character, trader)
     if held and Sort.party[charGuid] then
         for itemGuid in pairs(held) do Sort.add(charGuid, itemGuid) end
     end
-    if Sort.goldDue[charGuid] then
-        Sort.goldDue[charGuid] = nil
-        Sort.gold(charGuid)
+    if next(Sort.trading) then return end
+    for member in pairs(Sort.party) do
+        Rules.goldBack(member)
+        if Sort.goldDue[member] then
+            Sort.goldDue[member] = nil
+            Sort.gold(member)
+        end
     end
 end)
 

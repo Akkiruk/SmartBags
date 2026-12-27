@@ -2,6 +2,7 @@
 Rules = {
     lending = {},  -- items we're moving for a trade, the bag events leave these alone
     relabel = {},  -- lent ones that need the wares flag back once they land
+    goldMoves = {},  -- characters whose gold is coming out of a bag right now
 }
 
 local TPL = Presets.RULES
@@ -260,6 +261,52 @@ function Rules.giveBack(charGuid)
     end)
 end
 
+-- Balance Offer only uses gold that's loose, so the gold in a bag comes out for the trade too
+function Rules.lendGold(charGuid)
+    local charEntity = Ext.Entity.Get(charGuid)
+    if not Sort.setting("enabled") or not charEntity or charEntity.Vars.SmartBags_LentGold then return end
+    local lent
+    for _, bagInfo in ipairs(Sort.allBags(charGuid)) do
+        for _, itemGuid in ipairs(Sort.itemsIn(bagInfo.id)) do
+            if uid(Osi.GetTemplate(itemGuid)) == Classify.GOLD then
+                local count = Osi.GetStackAmount(itemGuid) or 1
+                lent = lent or {}
+                lent[bagInfo.id] = (lent[bagInfo.id] or 0) + count
+                Rules.lending[itemGuid] = true
+                -- it melts into gold that's already loose, and then the events name that stack
+                Rules.goldMoves[charGuid] = true
+                Osi.ToInventory(itemGuid, charGuid, count, 0, 0)
+            end
+        end
+    end
+    if not lent then return end
+    charEntity.Vars.SmartBags_LentGold = lent
+    Ext.Timer.WaitFor(1000, function() Rules.goldMoves[charGuid] = nil end)
+end
+
+function Rules.goldBack(charGuid)
+    local charEntity = Ext.Entity.Get(charGuid)
+    local lent = charEntity and charEntity.Vars.SmartBags_LentGold
+    if not lent then return end
+    charEntity.Vars.SmartBags_LentGold = nil
+    local stacks = {}
+    for _, itemGuid in ipairs(Sort.loose(charGuid)) do
+        if uid(Osi.GetTemplate(itemGuid)) == Classify.GOLD then
+            Rules.lending[itemGuid] = nil
+            stacks[#stacks + 1] = { id = itemGuid, left = Osi.GetStackAmount(itemGuid) or 1 }
+        end
+    end
+    for bagGuid, count in pairs(lent) do
+        for _, stack in ipairs(Sort.known[bagGuid] and Sort.carrier(bagGuid) == charGuid and stacks or {}) do
+            local amount = math.min(count, stack.left)
+            if amount > 0 then
+                Osi.ToInventory(stack.id, bagGuid, amount, 0, 0)
+                count, stack.left = count - amount, stack.left - amount
+            end
+        end
+    end
+end
+
 function Rules.reset()
-    Rules.lending, Rules.relabel, making, dying = {}, {}, {}, {}
+    Rules.lending, Rules.relabel, Rules.goldMoves, making, dying = {}, {}, {}, {}, {}
 end

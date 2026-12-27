@@ -8,6 +8,7 @@ Ext.Vars.RegisterUserVariable("SmartBags_Starter", serverOnly)
 Ext.Vars.RegisterUserVariable("SmartBags_Home", serverOnly)  -- on a Bag Rules item: its bag
 Ext.Vars.RegisterUserVariable("SmartBags_Ware", serverOnly)  -- we set the wares flag, not the player
 Ext.Vars.RegisterUserVariable("SmartBags_Lent", serverOnly)  -- on a character mid-trade: item -> wares bag
+Ext.Vars.RegisterUserVariable("SmartBags_LentGold", serverOnly)  -- same, bag -> how much
 Ext.Vars.RegisterUserVariable("SmartBags_Marked", serverOnly)  -- the player's wares mark, while we move it
 Ext.Vars.RegisterModVariable(ModuleUUID, "SmartBags", serverOnly)
 
