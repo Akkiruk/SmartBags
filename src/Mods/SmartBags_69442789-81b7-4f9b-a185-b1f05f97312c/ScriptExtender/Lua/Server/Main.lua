@@ -135,8 +135,6 @@ local function newBag(charGuid, styleId, preset, bagName, native, templateId, na
     if native and source.native then templateId = Presets.native[source.native].tpl end
     local bagGuid = uid(Osi.CreateAtObject(templateId, charGuid, 0, 0, "", 1))
     if not bagGuid then return nil end
-    -- straight into the inventory, so even a bag that never gets set up isn't left on the floor
-    Osi.ToInventory(bagGuid, charGuid, 1, 0, 0)
     making[charGuid] = (making[charGuid] or 0) + 1
 
     serial = serial + 1
@@ -148,15 +146,13 @@ local function newBag(charGuid, styleId, preset, bagName, native, templateId, na
     bagData.n = serial
     if type(preset) == "table" then bagData.named = source.named else bagData.named = named == true end
 
-    local function finish()
+    -- the inventory decides if something is a container when it first shows up there, and a brand new bag
+    -- isn't one yet. Nothing could be dropped on it until you reloaded, so it waits on the floor for a moment
+    Ext.Timer.WaitFor(300, function()
         making[charGuid] = math.max(0, (making[charGuid] or 1) - 1)
+        Osi.ToInventory(bagGuid, charGuid, 1, 0, 0)
         if setBag(bagGuid, bagData) then Rules.check({ bagGuid }, {}) end
-    end
-    if Ext.Entity.Get(bagGuid) then
-        finish()
-    else
-        Ext.Timer.WaitFor(200, finish)
-    end
+    end)
     return bagGuid
 end
 
@@ -516,7 +512,7 @@ onRequest(Net.Share, function(request, userId)
         local holder = uid(Osi.GetDirectInventoryOwner(bagGuid)) or charGuid
         local newGuid = newBag(charGuid, nil, bagData, bagData.name, false, templateId)
         if not newGuid then return { error = LU(userId, "couldn't spawn the bag") } end
-        Ext.Timer.WaitFor(500, function() swapBag(bagGuid, newGuid, bagData, holder) end)
+        Ext.Timer.WaitFor(800, function() swapBag(bagGuid, newGuid, bagData, holder) end)
         return { ok = true, bag = newGuid }
     end
 

@@ -628,7 +628,7 @@ local function manageBag(editPane, bagDraft, bagInfo)
                 askServer("Share", { op = "copy", bag = bagInfo.id, to = target.id }, function(response)
                     if response.ok then
                         setStatus(response.text)
-                        Ext.Timer.WaitFor(300, function() refresh() end)
+                        Ext.Timer.WaitFor(800, function() refresh() end)
                     end
                 end)
             end)
@@ -973,8 +973,8 @@ function newBagForm(editPane)
                 return redraw()
             end
             setStatus(picked == 1 and L("Made a new bag, now pick what goes in it") or L("Made a %s bag", choices[picked]))
-            -- the server may finish the bag a moment later
-            Ext.Timer.WaitFor(300, function() refresh(response.bag, 10) end)
+            -- it takes a moment to land
+            Ext.Timer.WaitFor(500, function() refresh(response.bag, 10) end)
         end)
     end
     local cancel = editPane:AddButton(L("Cancel"))
@@ -1058,7 +1058,7 @@ local function loadBags(charInfo, bags)
         end
         state.loading, state.fileText = nil, table.concat(lines, " ")
         -- the last ones take a moment to land
-        Ext.Timer.WaitFor(500, function() refresh() end)
+        Ext.Timer.WaitFor(800, function() refresh() end)
     end
     state.loading = true
     redraw(true)
