@@ -3,6 +3,7 @@ Sort = {
     party = {},
     trading = {},
     held = {},
+    talks = {},  -- conversations with a trader
     goldDue = {},  -- characters who got gold during a trade
     queue = {},
     armed = {},

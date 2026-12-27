@@ -678,7 +678,7 @@ end
 
 local function onStarted(level)
     -- a trade cut off by a reload never sends TradeEnds
-    Sort.trading, Sort.held, Sort.goldDue, Sort.queue, Sort.armed, Sort.tally = {}, {}, {}, {}, {}, {}
+    Sort.trading, Sort.talks, Sort.held, Sort.goldDue, Sort.queue, Sort.armed, Sort.tally = {}, {}, {}, {}, {}, {}, {}
     loadReg()
     Camp.reset()
     compat = Ext.Mod.IsModLoaded(COMPAT)
@@ -849,16 +849,51 @@ Ext.Osiris.RegisterListener("MovedFromTo", 4, "after", function(itemGuid, source
     end
 end)
 
+-- a trader takes gold from everyone the player brought along
+local function lendGold(charGuid)
+    local userId = Osi.GetReservedUserID(charGuid)
+    for member in pairs(Sort.party) do
+        if Osi.GetReservedUserID(member) == userId then Rules.lendGold(member) end
+    end
+end
+
+local function returnGold()
+    if next(Sort.trading) or next(Sort.talks) then return end
+    for member in pairs(Sort.party) do
+        Rules.goldBack(member)
+        if Sort.goldDue[member] then
+            Sort.goldDue[member] = nil
+            Sort.gold(member)
+        end
+    end
+end
+
+-- the trade window only sees gold that was loose before it opened, RequestTrade is too late for that
+Ext.Osiris.RegisterListener("DialogStarted", 2, "after", function(dialog, instance)
+    local charGuid = uid(Osi.DialogGetInvolvedPlayer(instance, 1))
+    if not charGuid or not Sort.party[charGuid] then return end
+    for i = 1, Osi.DialogGetNumberOfInvolvedNPCs(instance) or 0 do
+        local npc = uid(Osi.DialogGetInvolvedNPC(instance, i))
+        if npc and Osi.IsCharacter(npc) == 1 and Osi.CanTrade(npc) == 1 then
+            Sort.talks[instance] = true
+            return lendGold(charGuid)
+        end
+    end
+end)
+
+Ext.Osiris.RegisterListener("DialogEnded", 2, "after", function(dialog, instance)
+    if not Sort.talks[instance] then return end
+    Sort.talks[instance] = nil
+    -- the trade can start right after the talk
+    Ext.Timer.WaitFor(3000, returnGold)
+end)
+
 Ext.Osiris.RegisterListener("RequestTrade", 4, "after", function(character, trader, tradeMode, itemFilter)
     local charGuid = uid(character)
     if Sort.party[charGuid] then
         Sort.trading[charGuid] = true
         Rules.lend(charGuid)
-        -- the trader takes gold from everyone this player brought along
-        local userId = Osi.GetReservedUserID(charGuid)
-        for member in pairs(Sort.party) do
-            if Osi.GetReservedUserID(member) == userId then Rules.lendGold(member) end
-        end
+        lendGold(charGuid)
     end
 end)
 
@@ -871,14 +906,7 @@ Ext.Osiris.RegisterListener("TradeEnds", 2, "after", function(character, trader)
     if held and Sort.party[charGuid] then
         for itemGuid in pairs(held) do Sort.add(charGuid, itemGuid) end
     end
-    if next(Sort.trading) then return end
-    for member in pairs(Sort.party) do
-        Rules.goldBack(member)
-        if Sort.goldDue[member] then
-            Sort.goldDue[member] = nil
-            Sort.gold(member)
-        end
-    end
+    returnGold()
 end)
 
 -- the cast doesn't say which Bag Rules item it came from, UseStarted does
