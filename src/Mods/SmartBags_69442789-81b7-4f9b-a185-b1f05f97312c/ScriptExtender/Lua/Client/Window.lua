@@ -1319,7 +1319,7 @@ end
 
 -- MCM is optional. If it's there we also live in its Bags tab and use its keybind.
 if MCM then
-    MCM.InsertModMenuTab("Bags", function(tab)
+    MCM.InsertModMenuTab(Ext.Loca.GetTranslatedString("h9a01c98ag065fg4d3bgb876g05ac708803d2", "Bags"), function(tab)
         addPanel(tab)
         if ready then refresh() else redraw() end
     end)

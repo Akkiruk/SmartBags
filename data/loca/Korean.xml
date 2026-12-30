@@ -41,4 +41,9 @@
   <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Smart Bags 창을 열어 새 가방의 모양, 넣을 아이템, 이름을 정합니다.</content>
   <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">가방 창 열기</content>
   <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Smart Bags 창을 여는 예비 방법입니다. 평소에는 "가방 규칙"이나 "소지품 정리"로 엽니다.</content>
+  <content contentuid="h5c1e7a3bg2d94g4f0eg9b61g3a8c0d4e7f21" version="1">가방에서 꺼낸 아이템은 밖에 두기</content>
+  <content contentuid="h8f2d6b4cg7a13g4c8bgae52g1d9f3b6c0a84" version="1">끄면 다른 아이템처럼 주울 때 다시 정리됩니다.</content>
+  <content contentuid="ha29ef0dbg4877g57e1gb2eegee63b2c271c3" version="1">"지금 정리"로 그것들도 정리하기</content>
+  <content contentuid="h600df8a4g4203g5614gb0cfg0b48d9d6d083" version="1">"지금 정리"를 눌러도 횃불이나 물약을 밖에 두고 싶으면 끄세요.</content>
+  <content contentuid="h990d44bbgf1edg59dcg88b5g382b979be045" version="1">스스로 정리되는 가방, 가방마다 규칙이 따로 있습니다.</content>
 </contentList>

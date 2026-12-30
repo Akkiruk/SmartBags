@@ -41,4 +41,9 @@
   <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">開啟 Smart Bags 視窗來設定新背包：外觀、裝什麼和名稱。</content>
   <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">開啟背包視窗</content>
   <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">開啟 Smart Bags 視窗的備用方法。平常用「背包規則」物品或「整理物品欄」就行。</content>
+  <content contentuid="h5c1e7a3bg2d94g4f0eg9b61g3a8c0d4e7f21" version="1">從包裡拿出的東西留在外面</content>
+  <content contentuid="h8f2d6b4cg7a13g4c8bgae52g1d9f3b6c0a84" version="1">關閉後，撿起時會像其他東西一樣重新整理。</content>
+  <content contentuid="ha29ef0dbg4877g57e1gb2eegee63b2c271c3" version="1">立即整理也會收起這些東西</content>
+  <content contentuid="h600df8a4g4203g5614gb0cfg0b48d9d6d083" version="1">關閉後，即使按下立即整理，也能把火把或藥水留在外面。</content>
+  <content contentuid="h990d44bbgf1edg59dcg88b5g382b979be045" version="1">會自動整理的背包，每個都有自己的規則。</content>
 </contentList>

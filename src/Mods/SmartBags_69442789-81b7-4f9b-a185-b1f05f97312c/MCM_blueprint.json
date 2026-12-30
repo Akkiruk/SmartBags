@@ -48,7 +48,7 @@
               "Name": "Leave things you take out of a bag loose",
               "Type": "checkbox",
               "Default": true,
-              "Description": "Something you take out of a smart bag by hand stays out when it's picked up again, handed to someone or sent to camp. Off means it gets sorted like anything else.",
+              "Description": "Off means they get sorted again when picked up, like anything else.",
               "Handles": {
                 "NameHandle": "h5c1e7a3bg2d94g4f0eg9b61g3a8c0d4e7f21",
                 "DescriptionHandle": "h8f2d6b4cg7a13g4c8bgae52g1d9f3b6c0a84"
@@ -59,7 +59,11 @@
               "Name": "Sort now puts those away too",
               "Type": "checkbox",
               "Default": true,
-              "Description": "Turn this off to keep a torch or a potion loose even when you press Sort now."
+              "Description": "Turn this off to keep a torch or a potion loose even when you press Sort now.",
+              "Handles": {
+                "NameHandle": "ha29ef0dbg4877g57e1gb2eegee63b2c271c3",
+                "DescriptionHandle": "h600df8a4g4203g5614gb0cfg0b48d9d6d083"
+              }
             },
             {
               "Id": "notify",
@@ -204,5 +208,6 @@
       }
     }
   ],
+  "Handles": { "DescriptionHandle": "h990d44bbgf1edg59dcg88b5g382b979be045" },
   "Optional": true
 }

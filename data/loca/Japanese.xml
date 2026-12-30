@@ -41,4 +41,9 @@
   <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Smart Bags ウィンドウを開いて、新しいバッグの見た目、入れる物、名前を決めます。</content>
   <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">バッグウィンドウを開く</content>
   <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Smart Bagsウィンドウを開く予備の方法です。普段は「バッグのルール」か「インベントリ整理」を使います。</content>
+  <content contentuid="h5c1e7a3bg2d94g4f0eg9b61g3a8c0d4e7f21" version="1">バッグから取り出した物はそのままにする</content>
+  <content contentuid="h8f2d6b4cg7a13g4c8bgae52g1d9f3b6c0a84" version="1">オフにすると、拾ったときにほかの物と同じく再び整理されます。</content>
+  <content contentuid="ha29ef0dbg4877g57e1gb2eegee63b2c271c3" version="1">今すぐ整理ではそれらもしまう</content>
+  <content contentuid="h600df8a4g4203g5614gb0cfg0b48d9d6d083" version="1">オフにすると、今すぐ整理を押しても、たいまつやポーションを外に出したままにできます。</content>
+  <content contentuid="h990d44bbgf1edg59dcg88b5g382b979be045" version="1">自動で整理されるバッグ。それぞれに独自のルールを設定できます。</content>
 </contentList>
