@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<contentList>
+  <content contentuid="h07e813d6g25d0g485fgab95gdd52df4a463c" version="1"> 가방 규칙</content>
+  <content contentuid="h97883dafg170cg40a9g892dg04114ea32d77" version="1">사용하면 이것이 들어 있는 가방의 규칙이 열립니다. 넣을 아이템, 우선순위, 상품으로 칠지를 정합니다. 이 아이템은 그 가방의 것이라 다른 곳에 가면 바로 돌아옵니다.</content>
+  <content contentuid="hfc9beadfg7e86g4ed0g99e3g5527d2b0084e" version="1">가방 규칙 편집</content>
+  <content contentuid="h44068dc6g0fc1g469bg8194g9fa301cd9bca" version="1">소지품 정리</content>
+  <content contentuid="he1c5a696g9902g4692g9338g9e4b703e1539" version="1">이 캐릭터가 가방 밖에 가지고 있는 것을, 직접 꺼낸 것까지 포함해 알맞은 스마트 가방에 넣고, 잘못된 가방에 든 것도 옮깁니다. 그런 다음 Smart Bags 창이 열려 각 가방에 넣을 아이템을 바꿀 수 있습니다. 무료이며 아무것도 소모하지 않습니다. Ctrl+Shift+B를 누르면 정리하지 않고 창만 엽니다.</content>
+  <content contentuid="h7fff36d3g9987g41c0g9c39g8cf99a35c1a9" version="1">가방 소환</content>
+  <content contentuid="h46e28d51g7e03g48fag93eegce436fefa20f" version="1">새 가방을 설정하는 Smart Bags 창을 엽니다. 넣을 아이템, 모양, 이름을 고르고 "가방 만들기"를 클릭하면 이 캐릭터의 소지품에 생깁니다. 그 전에는 아무것도 만들어지지 않습니다. 무료이며 아무것도 소모하지 않습니다.</content>
+  <content contentuid="h37e4791ag177fg4987g913eg81e67506c51f" version="1">가방 규칙 열기</content>
+  <content contentuid="hf52b6269g82b0g4388g8b1ege19687b4d8c1" version="1">이것이 들어 있는 가방의 규칙을 엽니다.</content>
+  <content contentuid="hfd9117b6ga587g4edcg874cg33e1c66a7721" version="1">물약 주머니</content>
+  <content contentuid="hb465b239ga95cg4a32g9f8dgcffbdf3e1fa5" version="1">두루마리 통</content>
+  <content contentuid="h5bef565ag1e7eg401bgadf4g45690efec3f9" version="1">탄약 꾸러미</content>
+  <content contentuid="hca109115ga074g46fdgb842ge2558bb88d54" version="1">투척물 가방</content>
+  <content contentuid="h5e3b39d1ga9e6g437ega2f9g256202912851" version="1">도포제 주머니</content>
+  <content contentuid="hc2d0be54g021bg408agad53g8b3278320871" version="1">스마트 가방입니다. 알맞은 아이템을 주우면 게임이 바로 여기에 넣고, "가방 규칙"으로 더 추가할 수 있습니다.</content>
+  <content contentuid="h4c2c93c1g6dfdg4853gb3f5g7c636da1d622" version="1">일반</content>
+  <content contentuid="hfd918c70g01cfg4495g83e7g435c90e345bf" version="1">정리</content>
+  <content contentuid="h2474653bge877g450bgbc04g78bcf8bc75d8" version="1">Smart Bags 켜기</content>
+  <content contentuid="h6ee3f4a2g41b7g4c5bg8e10g021c0a6b4aea" version="1">전체 스위치입니다. 끄면 아무것도 정리되지 않고 가방도 주지 않습니다. 가방의 규칙은 그대로 유지됩니다.</content>
+  <content contentuid="hbe8f7aabg42a9g470bgbed1g4774342a2a14" version="1">주울 때 정리하기</content>
+  <content contentuid="h42b2eff9gc6a1g436ag99f4g8ddeeb64e280" version="1">끄면 "지금 정리"를 누를 때만 가방에 들어갑니다.</content>
+  <content contentuid="h3d55370cg0aabg4604g839egf4d91cab0b42" version="1">거래할 때 상품을 가방에서 꺼내기</content>
+  <content contentuid="had0f925bg4de9g449fgaa8fg837a5de15935" version="1">거래를 시작하면 상품 가방에서 상품으로 표시된 것이 모두 기본 소지품으로 옮겨져 "상품 모두 판매"에 보입니다. 팔지 않은 것은 거래가 끝나면 가방으로 돌아갑니다.</content>
+  <content contentuid="h143a4861g3affg47c4g98b9g07286fdece43" version="1">정리 메시지</content>
+  <content contentuid="hd2fedd7bg3c4bg4c28gb7c4g17bb5ec7da66" version="1">정리한 뒤 짧은 메시지를 표시합니다. 플레이어마다 가방 창에서 자신의 메시지를 끌 수 있습니다.</content>
+  <content contentuid="h8d0b2646ge36ag4d08g83e7gd6761318272e" version="1">끄기</content>
+  <content contentuid="hdf58ec59gf816g4631ga8c5g88b485a2aae1" version="1">요약</content>
+  <content contentuid="h9a01c98ag065fg4d3bgb876g05ac708803d2" version="1">가방</content>
+  <content contentuid="hae8e4fcegcf43g40ddg8ab3g1448a5cc137e" version="1">기본 가방 주기</content>
+  <content contentuid="h487b324eg6b06g497bgb7ebga1b30b617727" version="1">파티의 모든 캐릭터에게 설정된 가방 네 개를 한 번 줍니다: 물약과 영약, 두루마리, 탄약과 투척물, 귀중품.</content>
+  <content contentuid="ha4e7ac74gb318g4269g8a84ga4ea8870e2b6" version="1">동료에게도 기본 가방 주기</content>
+  <content contentuid="h63c6e557g6eb0g45e6gb4f6g7d12d2fd5670" version="1">끄면 플레이어의 캐릭터에게만 줍니다.</content>
+  <content contentuid="hb936ef5cg8513g4415g9cbfgf3ed61b826f0" version="1">캐릭터당 스마트 가방 수</content>
+  <content contentuid="h72e7eb9dg91c5g4beegaebfg94d64a74d30a" version="1">한 캐릭터의 스마트 가방이 이 수에 이르면 "가방 소환"과 "새 가방"이 멈춥니다. 야영지에 둔 가방은 세지 않습니다.</content>
+  <content contentuid="h6b47c7c2g4d55g4121ga849ga87696bdae68" version="1">동작</content>
+  <content contentuid="h182ef42agff3eg4db6g9cdag51060f2b38c7" version="1">지금 정리</content>
+  <content contentuid="he285b8cag1bbag4580g8288gdd025913512c" version="1">모든 캐릭터의 가방 밖 아이템을 각자의 스마트 가방에 넣습니다. 단축바의 "소지품 정리"는 한 캐릭터만 정리합니다.</content>
+  <content contentuid="hac4692dfgc8b2g48f3gb188ga8a926714d43" version="1">새 가방</content>
+  <content contentuid="h7bf07038ga884g46a8gb708g5f6e2c1757e0" version="1">Smart Bags 창을 열어 새 가방의 모양, 넣을 아이템, 이름을 정합니다.</content>
+  <content contentuid="h7171c23cgc83bg417eg9557g2a25d14fa98a" version="1">가방 창 열기</content>
+  <content contentuid="hc4e12c68gefbdg4a04g86fbg2e8146f56489" version="1">Smart Bags 창을 여는 예비 방법입니다. 평소에는 "가방 규칙"이나 "소지품 정리"로 엽니다.</content>
+</contentList>
