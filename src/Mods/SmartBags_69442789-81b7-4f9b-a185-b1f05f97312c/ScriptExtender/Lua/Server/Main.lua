@@ -29,11 +29,16 @@ local function mineById(id)
     end
 end
 
+-- summons and people who only tag along (Us on the nautiloid) are in the party list too
+local function isGuest(charGuid)
+    return Osi.IsSummon(charGuid) == 1 or Osi.IsPartyFollower(charGuid) == 1
+end
+
 local function refreshParty()
     Sort.party = {}
     for _, row in pairs(Osi.DB_PartyMembers:Get(nil) or {}) do
         local member = uid(row[1])
-        if member and Osi.IsSummon(member) ~= 1 then Sort.party[member] = true end
+        if member and not isGuest(member) then Sort.party[member] = true end
     end
     Sort.dirty()
 end
@@ -172,6 +177,13 @@ end
 local function grantSpells(charGuid)
     for _, spellName in ipairs({ SPELLS.sort, SPELLS.summon }) do
         if Osi.HasSpell(charGuid, spellName) ~= 1 then Osi.AddSpell(charGuid, spellName, 0, 0) end
+    end
+end
+
+-- followers got them before 1.0.31
+local function dropSpells(charGuid)
+    for _, spellName in ipairs({ SPELLS.sort, SPELLS.summon }) do
+        if Osi.HasSpell(charGuid, spellName) == 1 then Osi.RemoveSpell(charGuid, spellName, 1) end
     end
 end
 
@@ -676,6 +688,42 @@ local function upgradeJunk()
     end
 end
 
+-- How big the stacks in smart bags are. A split only shows up as one of them shrinking and a brand new
+-- item landing on the character, nothing says the two belong together
+local stackSizes = {}
+local splitOff = {}
+
+local function countStacks()
+    stackSizes, splitOff = {}, {}
+    for bagGuid in pairs(Sort.known) do
+        for _, itemGuid in ipairs(Sort.itemsIn(bagGuid)) do stackSizes[itemGuid] = Osi.GetStackAmount(itemGuid) end
+    end
+end
+
+Ext.Entity.OnChange("InventoryStack", function(itemEntity)
+    local itemGuid = itemEntity.Uuid and itemEntity.Uuid.EntityUuid
+    local before = itemGuid and stackSizes[itemGuid]
+    if not before then return end
+    local bagGuid = uid(Osi.GetDirectInventoryOwner(itemGuid))
+    if not Sort.known[bagGuid] then
+        stackSizes[itemGuid] = nil
+        return
+    end
+    local amount = Osi.GetStackAmount(itemGuid) or before
+    stackSizes[itemGuid] = amount
+    if amount < before and not Rules.lending[itemGuid] then
+        splitOff[Osi.GetTemplate(itemGuid)] = { count = before - amount, from = Sort.carrier(bagGuid) or true, at = Ext.Utils.MonotonicTime() }
+    end
+end)
+
+local function splitFrom(itemGuid)
+    local templateId = Osi.GetTemplate(itemGuid)
+    local split = templateId and splitOff[templateId]
+    if not split or Ext.Utils.MonotonicTime() - split.at > 500 or Osi.GetStackAmount(itemGuid) ~= split.count then return nil end
+    splitOff[templateId] = nil
+    return split.from
+end
+
 local function onStarted(level)
     -- a trade cut off by a reload never sends TradeEnds
     Sort.trading, Sort.talks, Sort.held, Sort.goldDue, Sort.queue, Sort.armed, Sort.tally = {}, {}, {}, {}, {}, {}, {}
@@ -686,6 +734,7 @@ local function onStarted(level)
     refreshParty()
     Rules.reset()
     findBags()
+    countStacks()
     renameAll()
     Ext.Timer.WaitFor(3000, function() fixNames(true) end)
     pcall(upgradeJunk)
@@ -699,6 +748,10 @@ local function onStarted(level)
         Rules.goldBack(member)
     end
     if level:find("^SYS_CC") then return end
+    for _, row in pairs(Osi.DB_PartyMembers:Get(nil) or {}) do
+        local member = uid(row[1])
+        if member and isGuest(member) then dropSpells(member) end
+    end
     local chars = {}
     for member in pairs(Sort.party) do
         chars[#chars + 1] = member
@@ -741,7 +794,7 @@ Ext.Osiris.RegisterListener("CharacterJoinedParty", 1, "after", function(charact
     Camp.reset()
     refreshParty()
     local charGuid = uid(character)
-    if Sort.party[charGuid] then grantSpells(charGuid) end
+    if Sort.party[charGuid] then grantSpells(charGuid) else dropSpells(charGuid) end
     giveStarter(charGuid)
 end)
 
@@ -769,12 +822,20 @@ Ext.Osiris.RegisterListener("AddedTo", 3, "after", function(itemGuid, holder, ad
     end
     local wasOut = justOut[itemGuid]
     justOut[itemGuid] = nil
+    if not wasOut and not Sort.known[holder] then
+        wasOut = splitFrom(itemGuid)
+        if wasOut then
+            goldOut[itemGuid] = wasOut
+            Ext.Timer.WaitFor(1000, function() goldOut[itemGuid] = nil end)
+        end
+    end
     if Rules.lending[itemGuid] then
         -- a sold one lands on the trader, that one keeps no flag
         if Rules.relabel[itemGuid] and (Sort.party[holder] or Sort.known[holder]) then Rules.mark(itemGuid) end
         return
     end
     if Sort.known[holder] then
+        stackSizes[itemGuid] = Osi.GetStackAmount(itemGuid)
         local itemEntity = Ext.Entity.Get(itemGuid)
         if itemEntity then
             itemEntity.Vars.SmartBags_Kept = nil
